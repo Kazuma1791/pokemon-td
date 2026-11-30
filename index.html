@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon Defense CO-OP TD | 1-4人合作塔防</title>
+  <title>Pokémon Defense CO-OP TD | 1-4人 3D動態合作塔防</title>
   <style>
     :root {
       --bg-deep: #070c18;
@@ -30,9 +30,9 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      image-rendering: pixelated;
     }
 
+    /* 啟動標題大廳畫面 */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -141,6 +141,7 @@
       box-shadow: 0 5px 0 #92400e;
     }
 
+    /* 頂部 HUD 欄 */
     header {
       height: 60px;
       background: linear-gradient(180deg, #152240 0%, #0b1224 100%);
@@ -298,12 +299,21 @@
       box-shadow: 0 0 14px rgba(255, 212, 38, 0.3), 0 3px 0 #785300;
     }
 
-    .shop-sprite {
-      width: 44px;
-      height: 44px;
+    .shop-sprite-wrap {
+      width: 52px;
+      height: 52px;
       margin: 0 auto 3px;
-      display: block;
-      image-rendering: pixelated;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .shop-sprite-img {
+      max-width: 48px;
+      max-height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.65));
     }
 
     .tower-name { font-size: 13px; font-weight: 800; }
@@ -427,19 +437,19 @@
     <img id="splash-bg-img" src="cover.png" onerror="this.style.display='none'" alt="Cover Art">
     <div class="splash-card">
       <div class="game-logo">POKÉMON DEFENSE</div>
-      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • PIXEL SPRITES</div>
+      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • 3D ANIMATED</div>
       <p style="color:#dbeafe; font-size:13px; margin-bottom:18px; line-height:1.55;">
-        守護中央大師球能量核心！精靈與敵人全面升級為自訂像素點陣角色 Sprite，支援 18 屬性克制、即時進化與異色閃光。
+        守護中央大師球能量核心！整合 3D 動態精靈圖、2.5D 立體場景與攻擊前傾動畫，支援 18 屬性克制、即時進化與異色閃光。
       </p>
 
       <div class="mode-selector">
         <div class="mode-btn active" id="mode-solo" onclick="selectMode('solo')">
           <h4>🛡️ 單人經典防線</h4>
-          <p>穿越遺跡與峽谷的蜿蜒路線，適合測試進化鏈與高爆發陣容</p>
+          <p>穿越峽谷的蜿蜒路線，適合測試 3D 進化鏈與高爆發陣容</p>
         </div>
         <div class="mode-btn" id="mode-coop" onclick="selectMode('coop')">
           <h4>⚔️ 1-4人 四象限聯防</h4>
-          <p>北雪山、東紅岩、西遺跡、南森林四路匯聚中央大師球</p>
+          <p>北、東、西、南四路匯聚中央大師球，支援隊友送金幣與攻速</p>
         </div>
       </div>
 
@@ -474,7 +484,7 @@
     </div>
 
     <aside>
-      <div class="panel-title">招募寶可夢 (點擊草地部署)</div>
+      <div class="panel-title">招募 3D 寶可夢 (點擊草地部署)</div>
       <div class="shop-grid" id="shop-container"></div>
 
       <div id="inspector">
@@ -522,244 +532,97 @@
 <script>
 /**
  * ==========================================
- * 自訂像素點陣 Sprite 產生器 (16x16 點陣放大成 48x48 像素角色圖)
- * 也可在 SPRITE_URLS 填入外部 PNG 路徑進行覆蓋
+ * 3D 動態精靈圖載入器 (PokeAPI 3D Animated Sprites)
+ * 自動快取 3D 動態圖，若未載入完成則自動使用 2.5D 立體 fallback 繪製
  * ==========================================
  */
-const SPRITE_URLS = {
-  // 例如: charmander_0: 'assets/charmander_1.png'
+const SPRITE_3D_URLS = {
+  // 寶可夢進化三階 (全國圖鑑編號對應 3D 動態圖)
+  charmander_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/4.gif',
+  charmander_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/5.gif',
+  charmander_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif',
+
+  squirtle_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/7.gif',
+  squirtle_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/8.gif',
+  squirtle_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/9.gif',
+
+  bulbasaur_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/1.gif',
+  bulbasaur_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/2.gif',
+  bulbasaur_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/3.gif',
+
+  pikachu_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/172.gif',
+  pikachu_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif',
+  pikachu_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/26.gif',
+
+  abra_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/63.gif',
+  abra_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/64.gif',
+  abra_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/65.gif',
+
+  dratini_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/147.gif',
+  dratini_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/148.gif',
+  dratini_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif',
+
+  // 異色閃光版本
+  charmander_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/4.gif',
+  charmander_1_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/5.gif',
+  charmander_2_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/6.gif',
+  squirtle_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/7.gif',
+  bulbasaur_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/1.gif',
+  pikachu_1_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/25.gif',
+  abra_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/63.gif',
+  dratini_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/147.gif',
+
+  // 敵人動態圖
+  enemy_rattata: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/19.gif',
+  enemy_pidgey: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/16.gif',
+  enemy_growlithe: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/58.gif',
+  enemy_poliwag: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/60.gif',
+  enemy_haunter: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/93.gif',
+  enemy_gyarados: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/130.gif'
 };
 
-const SPRITE_CACHE = {};
+const IMG_CACHE = {};
 
-const PIXEL_TEMPLATES = {
-  // 火系：小火龍 -> 火恐龍 -> 噴火龍
-  charmander_0: {
-    main: '#ff6a1a', light: '#ffb36b', accent: '#ffd426', outline: '#1a0c05',
-    ears: 'none', wings: false, tailFlame: true, horns: false
-  },
-  charmander_1: {
-    main: '#e63928', light: '#ff8a65', accent: '#ffd426', outline: '#1a0808',
-    ears: 'none', wings: false, tailFlame: true, horns: true
-  },
-  charmander_2: {
-    main: '#f97316', light: '#fdba74', accent: '#38bdf8', outline: '#1c0b04',
-    ears: 'none', wings: true, tailFlame: true, horns: true
-  },
-  // 水系：傑尼龜 -> 卡咪龜 -> 水箭龜
-  squirtle_0: {
-    main: '#38bdf8', light: '#bae6fd', accent: '#a16207', outline: '#071926',
-    ears: 'none', shell: true, tailFlame: false, horns: false
-  },
-  squirtle_1: {
-    main: '#2563eb', light: '#93c5fd', accent: '#92400e', outline: '#071226',
-    ears: 'feathered', shell: true, tailFlame: false, horns: false
-  },
-  squirtle_2: {
-    main: '#1d4ed8', light: '#60a5fa', accent: '#78350f', outline: '#060e1f',
-    ears: 'none', shell: true, cannons: true, horns: false
-  },
-  // 草系：妙蛙種子 -> 妙蛙草 -> 妙蛙花
-  bulbasaur_0: {
-    main: '#2ee59d', light: '#a7f3d0', accent: '#15803d', outline: '#062116',
-    ears: 'pointed', bulb: true, tailFlame: false, horns: false
-  },
-  bulbasaur_1: {
-    main: '#10b981', light: '#6ee7b7', accent: '#166534', outline: '#051c14',
-    ears: 'pointed', bulb: true, horns: false
-  },
-  bulbasaur_2: {
-    main: '#059669', light: '#34d399', accent: '#f472b6', outline: '#041710',
-    ears: 'none', flower: true, horns: false
-  },
-  // 電系：皮丘 -> 皮卡丘 -> 雷丘
-  pikachu_0: {
-    main: '#fde047', light: '#fef9c3', accent: '#ef4444', outline: '#241c03',
-    ears: 'tall', tailFlame: false, horns: false
-  },
-  pikachu_1: {
-    main: '#ffd426', light: '#fef08a', accent: '#ef4444', outline: '#211802',
-    ears: 'tall', tailFlame: false, horns: false
-  },
-  pikachu_2: {
-    main: '#f59e0b', light: '#fde68a', accent: '#f97316', outline: '#211202',
-    ears: 'tall', tailFlame: false, horns: false
-  },
-  // 超能系：凱西 -> 勇基拉 -> 胡地
-  abra_0: {
-    main: '#f59e0b', light: '#fde68a', accent: '#c084fc', outline: '#241404',
-    ears: 'pointed', tailFlame: false, horns: false
-  },
-  abra_1: {
-    main: '#eab308', light: '#fef08a', accent: '#e879f9', outline: '#211604',
-    ears: 'pointed', tailFlame: false, horns: false
-  },
-  abra_2: {
-    main: '#facc15', light: '#fef9c3', accent: '#a855f7', outline: '#211703',
-    ears: 'pointed', tailFlame: false, horns: false
-  },
-  // 龍系：迷你龍 -> 哈克龍 -> 快龍
-  dratini_0: {
-    main: '#60a5fa', light: '#dbeafe', accent: '#f8fafc', outline: '#0b192e',
-    ears: 'none', tailFlame: false, horns: false
-  },
-  dratini_1: {
-    main: '#3b82f6', light: '#bfdbfe', accent: '#ffd426', outline: '#081429',
-    ears: 'feathered', tailFlame: false, horns: false
-  },
-  dratini_2: {
-    main: '#fb923c', light: '#fed7aa', accent: '#2ee59d', outline: '#211004',
-    ears: 'none', wings: true, horns: true
-  },
-  // 敵人像素角色
-  enemy_rattata: {
-    main: '#9333ea', light: '#d8b4fe', accent: '#facc15', outline: '#170726',
-    ears: 'round', tailFlame: false, horns: false
-  },
-  enemy_pidgey: {
-    main: '#a16207', light: '#fde047', accent: '#ef4444', outline: '#1f1303',
-    ears: 'none', wings: true, horns: false
-  },
-  enemy_growlithe: {
-    main: '#ea580c', light: '#fdba74', accent: '#fef08a', outline: '#210c02',
-    ears: 'pointed', tailFlame: true, horns: false
-  },
-  enemy_poliwag: {
-    main: '#2563eb', light: '#93c5fd', accent: '#f8fafc', outline: '#071229',
-    ears: 'none', tailFlame: false, horns: false
-  },
-  enemy_haunter: {
-    main: '#7e22ce', light: '#c084fc', accent: '#ff4d4d', outline: '#140524',
-    ears: 'pointed', tailFlame: false, horns: false
-  },
-  enemy_gyarados: {
-    main: '#0284c7', light: '#7dd3fc', accent: '#fef08a', outline: '#051926',
-    ears: 'none', horns: true, tailFlame: false
+function get3DSpriteImage(key, shiny = false) {
+  const lookupKey = shiny && SPRITE_3D_URLS[`${key}_shiny`] ? `${key}_shiny` : key;
+  const url = SPRITE_3D_URLS[lookupKey] || SPRITE_3D_URLS[key];
+  if (!url) return null;
+
+  if (!IMG_CACHE[url]) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = url;
+    IMG_CACHE[url] = img;
   }
-};
-
-function buildPixelSpriteCanvas(key, shiny = false) {
-  const cacheKey = `${key}_${shiny ? 'shiny' : 'normal'}`;
-  if (SPRITE_CACHE[cacheKey]) return SPRITE_CACHE[cacheKey];
-
-  const tpl = PIXEL_TEMPLATES[key] || PIXEL_TEMPLATES.charmander_0;
-  const c = document.createElement('canvas');
-  c.width = 16;
-  c.height = 16;
-  const pctx = c.getContext('2d');
-
-  const mainCol = shiny ? '#ffd426' : tpl.main;
-  const lightCol = shiny ? '#fef9c3' : tpl.light;
-  const accentCol = shiny ? '#ec4899' : tpl.accent;
-  const outCol = tpl.outline;
-
-  const px = (x, y, w, h, col) => {
-    pctx.fillStyle = col;
-    pctx.fillRect(x, y, w, h);
-  };
-
-  // 翅膀或背甲（底層）
-  if (tpl.wings) {
-    px(1, 4, 3, 5, lightCol);
-    px(12, 4, 3, 5, lightCol);
-    px(1, 4, 1, 5, outCol);
-    px(14, 4, 1, 5, outCol);
-  }
-  if (tpl.shell) {
-    px(4, 7, 8, 6, accentCol);
-    px(3, 8, 1, 4, outCol);
-    px(12, 8, 1, 4, outCol);
-  }
-  if (tpl.cannons) {
-    px(3, 4, 2, 4, '#94a3b8');
-    px(11, 4, 2, 4, '#94a3b8');
-  }
-
-  // 像素外框與身體/頭部主體
-  px(5, 2, 6, 2, outCol);
-  px(4, 4, 8, 9, outCol);
-  px(5, 3, 6, 2, mainCol);
-  px(5, 5, 6, 7, mainCol);
-  px(6, 8, 4, 4, lightCol); // 腹部亮色
-
-  // 耳朵或角
-  if (tpl.ears === 'tall') {
-    px(4, 0, 2, 3, outCol);
-    px(10, 0, 2, 3, outCol);
-    px(4, 1, 2, 2, mainCol);
-    px(10, 1, 2, 2, mainCol);
-    px(4, 0, 2, 1, outCol);
-    px(10, 0, 2, 1, outCol);
-  } else if (tpl.ears === 'pointed') {
-    px(3, 2, 2, 2, mainCol);
-    px(11, 2, 2, 2, mainCol);
-  } else if (tpl.ears === 'round') {
-    px(3, 2, 2, 2, lightCol);
-    px(11, 2, 2, 2, lightCol);
-  } else if (tpl.ears === 'feathered') {
-    px(3, 2, 2, 3, lightCol);
-    px(11, 2, 2, 3, lightCol);
-  }
-
-  if (tpl.horns) {
-    px(6, 1, 1, 2, accentCol);
-    px(9, 1, 1, 2, accentCol);
-  }
-
-  // 草系花苞/花朵
-  if (tpl.bulb) {
-    px(5, 1, 6, 2, accentCol);
-    px(6, 0, 4, 1, lightCol);
-  }
-  if (tpl.flower) {
-    px(4, 0, 8, 3, accentCol);
-    px(7, 1, 2, 1, '#fde047');
-  }
-
-  // 像素雙眼與臉頰/特徵
-  px(6, 5, 1, 2, '#090d16');
-  px(9, 5, 1, 2, '#090d16');
-  px(6, 5, 1, 1, '#ffffff');
-  px(9, 5, 1, 1, '#ffffff');
-  px(5, 7, 1, 1, accentCol);
-  px(10, 7, 1, 1, accentCol);
-
-  // 腳掌
-  px(5, 13, 2, 2, outCol);
-  px(9, 13, 2, 2, outCol);
-  px(5, 13, 2, 1, mainCol);
-  px(9, 13, 2, 1, mainCol);
-
-  // 火系尾巴火焰
-  if (tpl.tailFlame) {
-    px(12, 9, 2, 2, mainCol);
-    px(13, 7, 2, 2, '#ff5252');
-    px(13, 6, 1, 1, '#ffd426');
-  }
-
-  SPRITE_CACHE[cacheKey] = c;
-  return c;
+  const cached = IMG_CACHE[url];
+  return (cached.complete && cached.naturalWidth > 0) ? cached : null;
 }
 
-function drawPixelEntitySprite(ctx, key, x, y, size, shiny = false, bobY = 0) {
-  const customUrl = SPRITE_URLS[key];
-  if (customUrl) {
-    if (!SPRITE_CACHE[customUrl]) {
-      const img = new Image();
-      img.src = customUrl;
-      SPRITE_CACHE[customUrl] = img;
-    }
-    const img = SPRITE_CACHE[customUrl];
-    if (img.complete && img.naturalWidth > 0) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, Math.round(x - size / 2), Math.round(y - size / 2 + bobY), size, size);
-      return;
-    }
-  }
+function draw3DAnimatedSprite(ctx, key, x, y, size, color, shiny = false, bobY = 0, lungeX = 0, lungeY = 0) {
+  const img = get3DSpriteImage(key, shiny);
+  const drawX = x + lungeX;
+  const drawY = y + bobY + lungeY;
 
-  const spriteCanvas = buildPixelSpriteCanvas(key, shiny);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(spriteCanvas, Math.round(x - size / 2), Math.round(y - size / 2 + bobY), size, size);
+  if (img) {
+    ctx.save();
+    ctx.drawImage(img, Math.round(drawX - size / 2), Math.round(drawY - size / 2), size, size);
+    ctx.restore();
+  } else {
+    // 2.5D 立體球體/角色備援渲染
+    ctx.save();
+    const grad = ctx.createRadialGradient(drawX - size * 0.15, drawY - size * 0.15, size * 0.05, drawX, drawY, size * 0.45);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.35, shiny ? '#ffd426' : color);
+    grad.addColorStop(1, '#0f172a');
+    ctx.beginPath();
+    ctx.arc(drawX, drawY, size * 0.38, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = shiny ? '#ffd426' : '#f8fafc';
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 /**
@@ -786,7 +649,7 @@ const POKEDEX = [
     stages: [
       { name: '小火龍', scale: 1.0 },
       { name: '火恐龍', scale: 1.15 },
-      { name: '噴火龍', scale: 1.32 }
+      { name: '噴火龍', scale: 1.35 }
     ]
   },
   {
@@ -794,7 +657,7 @@ const POKEDEX = [
     stages: [
       { name: '傑尼龜', scale: 1.0 },
       { name: '卡咪龜', scale: 1.15 },
-      { name: '水箭龜', scale: 1.32 }
+      { name: '水箭龜', scale: 1.35 }
     ]
   },
   {
@@ -802,7 +665,7 @@ const POKEDEX = [
     stages: [
       { name: '妙蛙種子', scale: 1.0 },
       { name: '妙蛙草', scale: 1.15 },
-      { name: '妙蛙花', scale: 1.32 }
+      { name: '妙蛙花', scale: 1.35 }
     ]
   },
   {
@@ -826,7 +689,7 @@ const POKEDEX = [
     stages: [
       { name: '迷你龍', scale: 1.0 },
       { name: '哈克龍', scale: 1.18 },
-      { name: '快龍', scale: 1.36 }
+      { name: '快龍', scale: 1.38 }
     ]
   }
 ];
@@ -939,9 +802,11 @@ function renderShop() {
       renderShop();
     };
 
-    const spriteDataUrl = buildPixelSpriteCanvas(`${p.id}_0`, false).toDataURL();
+    const spriteUrl = SPRITE_3D_URLS[`${p.id}_0`] || '';
     div.innerHTML = `
-      <img class="shop-sprite" src="${spriteDataUrl}" alt="${p.stages[0].name}">
+      <div class="shop-sprite-wrap">
+        <img class="shop-sprite-img" src="${spriteUrl}" alt="${p.stages[0].name}" onerror="this.style.display='none'">
+      </div>
       <div class="tower-name">${p.stages[0].name}</div>
       <div class="tower-type type-${p.type}">${TYPE_LABELS[p.type]}系</div>
       <div class="tower-cost">💰 ${p.cost}</div>
@@ -957,7 +822,7 @@ canvas.addEventListener('click', (e) => {
   const x = (e.clientX - rect.left) * scaleX;
   const y = (e.clientY - rect.top) * scaleY;
 
-  const clickedTower = state.towers.find(t => Math.hypot(t.x - x, t.y - y) < 26);
+  const clickedTower = state.towers.find(t => Math.hypot(t.x - x, t.y - y) < 28);
   if (clickedTower) {
     state.selectedTower = clickedTower;
     state.selectedShopId = null;
@@ -995,14 +860,16 @@ canvas.addEventListener('click', (e) => {
     range: spec.range,
     cooldown: spec.cooldown,
     timer: 0,
+    lungeTimer: 0,
+    lungeAngle: 0,
     slow: spec.slow || 0,
     totalInvested: spec.cost
   };
 
   state.towers.push(newTower);
-  createPixelBurst(x, y, isShiny ? '#ffd426' : spec.color, isShiny ? 28 : 14);
+  createBurst(x, y, isShiny ? '#ffd426' : spec.color, isShiny ? 28 : 14);
   if (isShiny) {
-    spawnFloatingText(x, y - 22, '✨ 異色閃光降臨！', '#ffd426');
+    spawnFloatingText(x, y - 24, '✨ 異色閃光降臨！', '#ffd426');
     state.shakeTimer = 10;
   }
   updateSynergies();
@@ -1058,7 +925,7 @@ function upgradeSelectedTower() {
   t.damage *= 1.28;
   t.range += 8;
   gainTowerXp(t, 35);
-  createPixelBurst(t.x, t.y, '#38bdf8', 16);
+  createBurst(t.x, t.y, '#38bdf8', 16);
   updateInspector();
   updateUI();
 }
@@ -1084,8 +951,8 @@ function gainTowerXp(t, amount) {
     t.damage *= 1.45;
     t.range += 15;
     const spec = POKEDEX.find(p => p.id === t.specId);
-    createPixelBurst(t.x, t.y, '#ffd426', 32);
-    spawnFloatingText(t.x, t.y - 25, `✨ 進化成 ${spec.stages[t.stage].name}！`, '#ffd426');
+    createBurst(t.x, t.y, '#ffd426', 34);
+    spawnFloatingText(t.x, t.y - 26, `✨ 3D 進化成 ${spec.stages[t.stage].name}！`, '#ffd426');
     state.shakeTimer = 8;
   }
 }
@@ -1106,17 +973,17 @@ function sendSupport() {
   state.gold -= 50;
   state.coopBuffTimer = 600;
   spawnFloatingText(460, 310, '🤝 隊友聯防激勵！全隊攻速 +40%', '#38bdf8');
-  createPixelBurst(460, 310, '#38bdf8', 36);
+  createBurst(460, 310, '#38bdf8', 36);
   updateUI();
 }
 
 const ENEMY_TYPES = [
-  { name: '小拉達', spriteKey: 'enemy_rattata', type: 'grass', hp: 65, speed: 1.4, reward: 12 },
-  { name: '波波', spriteKey: 'enemy_pidgey', type: 'grass', hp: 55, speed: 1.8, reward: 12 },
-  { name: '卡蒂狗', spriteKey: 'enemy_growlithe', type: 'fire', hp: 90, speed: 1.5, reward: 15 },
-  { name: '蚊香蝌蚪', spriteKey: 'enemy_poliwag', type: 'water', hp: 95, speed: 1.35, reward: 15 },
-  { name: '鬼斯通', spriteKey: 'enemy_haunter', type: 'psychic', hp: 130, speed: 1.6, reward: 20 },
-  { name: '暴鯉龍 BOSS', spriteKey: 'enemy_gyarados', type: 'dragon', hp: 850, speed: 0.9, reward: 120, isBoss: true }
+  { name: '小拉達', spriteKey: 'enemy_rattata', type: 'grass', color: '#9333ea', hp: 65, speed: 1.4, reward: 12 },
+  { name: '波波', spriteKey: 'enemy_pidgey', type: 'grass', color: '#a16207', hp: 55, speed: 1.8, reward: 12 },
+  { name: '卡蒂狗', spriteKey: 'enemy_growlithe', type: 'fire', color: '#ea580c', hp: 90, speed: 1.5, reward: 15 },
+  { name: '蚊香蝌蚪', spriteKey: 'enemy_poliwag', type: 'water', color: '#2563eb', hp: 95, speed: 1.35, reward: 15 },
+  { name: '鬼斯通', spriteKey: 'enemy_haunter', type: 'psychic', color: '#7e22ce', hp: 130, speed: 1.6, reward: 20 },
+  { name: '暴鯉龍 BOSS', spriteKey: 'enemy_gyarados', type: 'dragon', color: '#0284c7', hp: 850, speed: 0.9, reward: 120, isBoss: true }
 ];
 
 function startNextWave() {
@@ -1206,7 +1073,7 @@ function update() {
       if (!target) {
         state.lives -= e.isBoss ? 5 : 1;
         state.shakeTimer = 15;
-        createPixelBurst(e.x, e.y, '#ff4d4d', 26);
+        createBurst(e.x, e.y, '#ff4d4d', 26);
         state.enemies.splice(i, 1);
         updateUI();
         if (state.lives <= 0) {
@@ -1234,6 +1101,8 @@ function update() {
     const dragonBonus = state.towers.filter(t => t.type === 'dragon').length >= 2 ? 0.2 : 0;
 
     state.towers.forEach(t => {
+      if (t.lungeTimer > 0) t.lungeTimer--;
+
       let spdMult = state.globalSpeedMult * (state.coopBuffTimer > 0 ? 1.4 : 1.0);
       if ((t.type === 'water' || t.type === 'electric') && rainBonus > 1) spdMult *= rainBonus;
 
@@ -1243,6 +1112,9 @@ function update() {
       const target = state.enemies.find(e => Math.hypot(e.x - t.x, e.y - t.y) <= t.range);
       if (target) {
         t.timer = t.cooldown;
+        t.lungeTimer = 8;
+        t.lungeAngle = Math.atan2(target.y - t.y, target.x - t.x);
+
         const dmg = t.damage * state.globalDamageMult * starterBonus;
         const crit = state.critChance + dragonBonus;
 
@@ -1317,14 +1189,14 @@ function applyDamageToEnemy(enemy, tower, baseDamage, critChance) {
   else if (mult < 1) dmgColor = '#94a3b8';
   if (isCrit) dmgColor = '#ff5252';
 
-  spawnFloatingText(enemy.x, enemy.y - 14, `${finalDmg}${isCrit ? '!' : ''}`, dmgColor);
-  createPixelBurst(enemy.x, enemy.y, tower.color, isCrit ? 12 : 7);
+  spawnFloatingText(enemy.x, enemy.y - 16, `${finalDmg}${isCrit ? '!' : ''}`, dmgColor);
+  createBurst(enemy.x, enemy.y, tower.color, isCrit ? 12 : 7);
 
   if (enemy.hp <= 0 && state.enemies.includes(enemy)) {
     state.gold += enemy.reward;
     tower.kills++;
     gainTowerXp(tower, enemy.isBoss ? 100 : 15);
-    createPixelBurst(enemy.x, enemy.y, '#ffd426', enemy.isBoss ? 42 : 15);
+    createBurst(enemy.x, enemy.y, '#ffd426', enemy.isBoss ? 42 : 15);
     state.enemies = state.enemies.filter(e => e !== enemy);
     if (state.selectedTower === tower) updateInspector();
     updateUI();
@@ -1337,43 +1209,55 @@ function draw() {
     ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   }
 
-  ctx.fillStyle = '#1b5e20';
+  // 1. 2.5D 草地底層與立體格紋
+  const grassGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grassGrad.addColorStop(0, '#1e6b2a');
+  grassGrad.addColorStop(1, '#14491d');
+  ctx.fillStyle = grassGrad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  for (let gx = 0; gx < canvas.width; gx += 32) {
-    for (let gy = 0; gy < canvas.height; gy += 32) {
-      if (((gx / 32) + (gy / 32)) % 2 === 0) {
-        ctx.fillStyle = '#236f28';
-        ctx.fillRect(gx, gy, 32, 32);
+  for (let gx = 0; gx < canvas.width; gx += 40) {
+    for (let gy = 0; gy < canvas.height; gy += 40) {
+      if (((gx / 40) + (gy / 40)) % 2 === 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fillRect(gx, gy, 40, 40);
       }
     }
   }
 
-  drawPixelDecorations();
+  drawDecorations();
 
+  // 2. 2.5D 立體石板道路（含底部厚度陰影）
   const paths = PATHS[state.mode];
   paths.forEach(path => {
-    ctx.lineCap = 'square';
-    ctx.lineJoin = 'miter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
+    // 底部 3D 立體側邊
     ctx.strokeStyle = '#0d1526';
     ctx.lineWidth = 48;
+    ctx.beginPath();
+    path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y + 6) : ctx.lineTo(pt.x, pt.y + 6));
+    ctx.stroke();
+
+    // 石板邊框
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 42;
     ctx.beginPath();
     path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
     ctx.stroke();
 
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 42;
-    ctx.stroke();
-
-    ctx.strokeStyle = '#283548';
+    // 內層路面
+    ctx.strokeStyle = '#253347';
     ctx.lineWidth = 30;
     ctx.stroke();
   });
 
+  // 3. 大師球能量核心
   const corePos = state.mode === 'solo' ? { x: 845, y: 340 } : { x: 460, y: 310 };
   drawMasterBallCore(corePos.x, corePos.y);
 
+  // 4. 射程圈
   if (state.selectedTower) {
     ctx.save();
     ctx.setLineDash([8, 6]);
@@ -1387,15 +1271,23 @@ function draw() {
     ctx.restore();
   }
 
-  // 繪製寶可夢塔像素 Sprite
+  // 5. 寶可夢 3D 動態 Sprite
   state.towers.forEach(t => {
     const spec = POKEDEX.find(p => p.id === t.specId);
     const stageInfo = spec.stages[t.stage];
     const bobY = Math.sin(state.tick * 0.08 + t.x) * 2.5;
-    const spriteSize = Math.round(44 * stageInfo.scale);
+    const spriteSize = Math.round(52 * stageInfo.scale);
+
+    // 攻擊前傾衝刺位移
+    let lungeX = 0, lungeY = 0;
+    if (t.lungeTimer > 0) {
+      const mag = Math.sin((t.lungeTimer / 8) * Math.PI) * 8;
+      lungeX = Math.cos(t.lungeAngle) * mag;
+      lungeY = Math.sin(t.lungeAngle) * mag;
+    }
 
     if (t.isShiny) {
-      const pulse = 24 + Math.sin(state.tick * 0.15) * 4;
+      const pulse = 26 + Math.sin(state.tick * 0.15) * 4;
       ctx.beginPath();
       ctx.arc(t.x, t.y, pulse, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 212, 38, 0.24)';
@@ -1405,51 +1297,65 @@ function draw() {
       ctx.stroke();
     }
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(t.x - 14, t.y + 12, 28, 6);
+    // 立體接地陰影
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y + 18, 16 * stageInfo.scale, 6 * stageInfo.scale, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.fill();
 
-    drawPixelEntitySprite(ctx, `${t.specId}_${t.stage}`, t.x, t.y, spriteSize, t.isShiny, bobY);
+    draw3DAnimatedSprite(ctx, `${t.specId}_${t.stage}`, t.x, t.y, spriteSize, t.color, t.isShiny, bobY, lungeX, lungeY);
 
+    // 等級徽章
     ctx.fillStyle = '#091021';
-    ctx.fillRect(t.x - 16, t.y + 18, 32, 13);
+    ctx.fillRect(t.x - 16, t.y + 20, 32, 13);
     ctx.strokeStyle = t.isShiny ? '#ffd426' : '#4f77c9';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(t.x - 16, t.y + 18, 32, 13);
+    ctx.strokeRect(t.x - 16, t.y + 20, 32, 13);
 
     ctx.fillStyle = t.isShiny ? '#ffd426' : '#ffffff';
     ctx.font = 'bold 10px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`Lv.${t.level}`, t.x, t.y + 25);
+    ctx.fillText(`Lv.${t.level}`, t.x, t.y + 27);
   });
 
-  // 繪製敵人像素 Sprite
+  // 6. 敵人 3D 動態 Sprite
   state.enemies.forEach(e => {
     const hopY = -Math.abs(Math.sin(state.tick * 0.15 + e.x * 0.05)) * 4;
-    const size = e.isBoss ? 54 : 38;
+    const size = e.isBoss ? 68 : 44;
 
-    drawPixelEntitySprite(ctx, e.spriteKey, e.x, e.y, size, false, hopY);
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + 15, size * 0.3, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fill();
+
+    draw3DAnimatedSprite(ctx, e.spriteKey, e.x, e.y, size, e.color, false, hopY);
 
     if (e.slowTimer > 0) {
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.strokeRect(e.x - 15, e.y - 15, 30, 30);
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, 18, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
-    const barW = e.isBoss ? 52 : 28;
+    const barW = e.isBoss ? 56 : 30;
     const hpPct = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = '#091021';
-    ctx.fillRect(e.x - barW / 2 - 1, e.y - 26, barW + 2, 7);
+    ctx.fillRect(e.x - barW / 2 - 1, e.y - 28, barW + 2, 7);
     ctx.fillStyle = hpPct > 0.5 ? '#2ee59d' : '#ff4d4d';
-    ctx.fillRect(e.x - barW / 2, e.y - 25, barW * hpPct, 5);
+    ctx.fillRect(e.x - barW / 2, e.y - 27, barW * hpPct, 5);
   });
 
+  // 7. 彈道、閃電光束與粒子
   state.projectiles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
     ctx.fillStyle = p.color;
-    ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
-    ctx.strokeStyle = '#ffffff';
+    ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
   });
 
   state.beams.forEach(b => {
@@ -1469,7 +1375,9 @@ function draw() {
   state.particles.forEach(pt => {
     ctx.fillStyle = pt.color;
     ctx.globalAlpha = Math.max(0, pt.life / 25);
-    ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
     ctx.globalAlpha = 1;
   });
 
@@ -1497,19 +1405,26 @@ function draw() {
   ctx.restore();
 }
 
-function drawPixelDecorations() {
+function drawDecorations() {
   const trees = [
     [90, 65], [140, 260], [360, 80], [640, 90], [840, 95],
     [110, 530], [370, 550], [650, 520], [830, 510]
   ];
   trees.forEach(([tx, ty]) => {
     if (isNearPath(tx, ty, 38)) return;
-    ctx.fillStyle = '#0d3b14';
-    ctx.fillRect(tx - 10, ty - 12, 22, 22);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(tx + 2, ty + 10, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = '#2e7d32';
-    ctx.fillRect(tx - 12, ty - 14, 20, 20);
-    ctx.fillStyle = '#5c3a21';
-    ctx.fillRect(tx - 4, ty + 6, 6, 6);
+    ctx.beginPath();
+    ctx.arc(tx, ty - 2, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4caf50';
+    ctx.beginPath();
+    ctx.arc(tx - 3, ty - 5, 8, 0, Math.PI * 2);
+    ctx.fill();
   });
 }
 
@@ -1554,7 +1469,7 @@ function drawMasterBallCore(x, y) {
   ctx.fillText('M', x, y - 8);
 }
 
-function createPixelBurst(x, y, color, count) {
+function createBurst(x, y, color, count) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 1.2 + Math.random() * 3.2;
@@ -1562,7 +1477,7 @@ function createPixelBurst(x, y, color, count) {
       x, y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      size: Math.random() > 0.5 ? 5 : 3,
+      size: 2.5 + Math.random() * 3,
       color,
       life: 18 + Math.random() * 10
     });
