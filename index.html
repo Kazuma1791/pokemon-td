@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon Defense CO-OP TD | 1-4人合作塔防</title>
+  <title>Pokémon Defense CO-OP TD | 1-4人 網格合作塔防</title>
   <style>
     :root {
       --bg-deep: #0b132b;
@@ -32,7 +32,6 @@
       flex-direction: column;
     }
 
-    /* 啟動標題大廳畫面 */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -57,7 +56,7 @@
     }
 
     .splash-card {
-      background: rgba(11, 18, 36, 0.86);
+      background: rgba(11, 18, 36, 0.88);
       border: 3px solid var(--pixel-gold);
       box-shadow: inset 0 0 0 2px #1e3a8a, 0 10px 0 #050811, 0 0 35px rgba(255, 212, 38, 0.35);
       border-radius: 14px;
@@ -142,7 +141,6 @@
       box-shadow: 0 5px 0 #92400e;
     }
 
-    /* 頂部 HUD 欄 (呼應封面頂部狀態列) */
     header {
       height: 58px;
       background: linear-gradient(180deg, #1a2c54 0%, #0d162e 100%);
@@ -210,7 +208,7 @@
       color: #fff;
       border: 2px solid #7aa2f7;
       box-shadow: 0 3px 0 #070d1c;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 7px;
       font-weight: 800;
       cursor: pointer;
@@ -244,7 +242,7 @@
     canvas {
       border-radius: 10px;
       box-shadow: 0 0 0 3px #5b85d9, 0 0 0 6px #091021, 0 14px 35px rgba(0, 0, 0, 0.85);
-      cursor: crosshair;
+      cursor: pointer;
       max-width: 100%;
       max-height: 100%;
     }
@@ -437,23 +435,23 @@
     <img id="splash-bg-img" src="cover.png" onerror="this.style.display='none'" alt="Cover Art">
     <div class="splash-card">
       <div class="game-logo">POKÉMON DEFENSE</div>
-      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • COVER ART EDITION</div>
+      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • GRID SNAP EDITION</div>
       <p style="color:#dbeafe; font-size:13px; margin-bottom:18px; line-height:1.55;">
-        還原封面四大主題地貌（北雪山湖泊、東紅岩峽谷、西古代遺跡、南翠綠森林）與中央大師球科技祭壇！支援 3D 動態精靈、即時進化與異色閃光。
+        採用一格一格精準網格吸附設計，避免擺放重疊並方便規劃陣容！融合封面四大主題地貌、中央大師球祭壇、3D 動態精靈與屬性克制。
       </p>
 
       <div class="mode-selector">
         <div class="mode-btn" id="mode-solo" onclick="selectMode('solo')">
-          <h4>🛡️ 單人經典防線</h4>
-          <p>從雪山湖畔繞經遺跡與森林，匯入中央大師球科技核心</p>
+          <h4>🛡️ 單人網格防線</h4>
+          <p>一格一格規劃蜿蜒路線防禦，輕鬆測試進化與羈絆搭配</p>
         </div>
         <div class="mode-btn active" id="mode-coop" onclick="selectMode('coop')">
-          <h4>⚔️ 1-4人 封面同款四象限</h4>
-          <p>北、東、西、南四路曲線交匯中央大師球，完整體驗封面戰場</p>
+          <h4>⚔️ 1-4人 四象限網格聯防</h4>
+          <p>北、東、西、南四路網格匯聚中央大師球，隊友互助送金幣</p>
         </div>
       </div>
 
-      <button class="start-btn" onclick="startGame()">▶ 進入封面級戰場</button>
+      <button class="start-btn" onclick="startGame()">▶ 開始網格防守</button>
     </div>
   </div>
 
@@ -473,6 +471,7 @@
 
     <div class="controls-group">
       <button class="ctrl-btn primary" id="btn-next-wave" onclick="startNextWave()">⚔️ 開始第 1 波</button>
+      <button class="ctrl-btn" id="btn-grid" onclick="toggleGrid()">🔲 格線: 開</button>
       <button class="ctrl-btn" id="btn-speed" onclick="toggleSpeed()">⏩ 1x 速度</button>
       <button class="ctrl-btn" onclick="returnToLobby()">🏠 封面大廳</button>
     </div>
@@ -480,11 +479,12 @@
 
   <main>
     <div id="canvas-wrapper">
+      <!-- 960 x 640 剛好是 40px 網格的 24 x 16 整數格 -->
       <canvas id="gameCanvas" width="960" height="640"></canvas>
     </div>
 
     <aside>
-      <div class="panel-title">招募 3D 寶可夢 (點擊高地部署)</div>
+      <div class="panel-title">招募 3D 寶可夢 (點選空格部署)</div>
       <div class="shop-grid" id="shop-container"></div>
 
       <div id="inspector">
@@ -492,7 +492,7 @@
           <strong id="ins-name" style="font-size:14px;">小火龍 Lv.1</strong>
           <span id="ins-shiny" style="display:none; color:#ffd426; font-size:11px; font-weight:900;">✨異色閃光</span>
         </div>
-        <div style="font-size:12px; color:#9fb3d9;" id="ins-stats">攻擊: 24 | 射程: 135 | 擊殺: 0</div>
+        <div style="font-size:12px; color:#9fb3d9;" id="ins-stats">攻擊: 24 | 射程: 145 | 擊殺: 0</div>
         <div style="font-size:11px; color:#38bdf8;">進化經驗值 (擊殺自動進化)</div>
         <div class="xp-bar-bg"><div class="xp-bar-fill" id="ins-xp"></div></div>
         <div class="action-row">
@@ -530,6 +530,29 @@
   </div>
 
 <script>
+/**
+ * ==========================================
+ * 網格設定 (24 x 16 格，每格 40x40 px)
+ * ==========================================
+ */
+const GRID_SIZE = 40;
+const COLS = 24;
+const ROWS = 16;
+
+function gridToPixel(col, row) {
+  return {
+    x: col * GRID_SIZE + GRID_SIZE / 2,
+    y: row * GRID_SIZE + GRID_SIZE / 2
+  };
+}
+
+function pixelToGrid(x, y) {
+  return {
+    col: Math.floor(x / GRID_SIZE),
+    row: Math.floor(y / GRID_SIZE)
+  };
+}
+
 /**
  * ==========================================
  * 3D 動態精靈圖載入器
@@ -622,7 +645,7 @@ function draw3DAnimatedSprite(ctx, key, x, y, size, color, shiny = false, bobY =
 
 /**
  * ==========================================
- * 遊戲核心設定與封面級曲線路徑
+ * 遊戲核心資料
  * ==========================================
  */
 const TYPE_CHART = {
@@ -644,7 +667,7 @@ const POKEDEX = [
     stages: [
       { name: '小火龍', scale: 1.0 },
       { name: '火恐龍', scale: 1.15 },
-      { name: '噴火龍', scale: 1.4 }
+      { name: '噴火龍', scale: 1.35 }
     ]
   },
   {
@@ -652,7 +675,7 @@ const POKEDEX = [
     stages: [
       { name: '傑尼龜', scale: 1.0 },
       { name: '卡咪龜', scale: 1.15 },
-      { name: '水箭龜', scale: 1.4 }
+      { name: '水箭龜', scale: 1.35 }
     ]
   },
   {
@@ -660,7 +683,7 @@ const POKEDEX = [
     stages: [
       { name: '妙蛙種子', scale: 1.0 },
       { name: '妙蛙草', scale: 1.15 },
-      { name: '妙蛙花', scale: 1.4 }
+      { name: '妙蛙花', scale: 1.35 }
     ]
   },
   {
@@ -668,7 +691,7 @@ const POKEDEX = [
     stages: [
       { name: '皮丘', scale: 0.96 },
       { name: '皮卡丘', scale: 1.15 },
-      { name: '雷丘', scale: 1.32 }
+      { name: '雷丘', scale: 1.3 }
     ]
   },
   {
@@ -676,15 +699,15 @@ const POKEDEX = [
     stages: [
       { name: '凱西', scale: 1.0 },
       { name: '勇基拉', scale: 1.15 },
-      { name: '胡地', scale: 1.36 }
+      { name: '胡地', scale: 1.34 }
     ]
   },
   {
     id: 'dratini', type: 'dragon', cost: 140, range: 175, damage: 52, cooldown: 55, color: '#a855f7',
     stages: [
       { name: '迷你龍', scale: 1.0 },
-      { name: '哈克龍', scale: 1.2 },
-      { name: '快龍', scale: 1.42 }
+      { name: '哈克龍', scale: 1.18 },
+      { name: '快龍', scale: 1.38 }
     ]
   }
 ];
@@ -701,6 +724,70 @@ const ROGUELIKE_CARDS = [
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+// 網格路線節點 (col, row)，終點皆為中央大師球格 (11, 8)
+const CORE_GRID = { col: 11, row: 8 };
+
+const GRID_WAYPOINTS = {
+  solo: [
+    [
+      [0, 4], [5, 4], [5, 11], [11, 11], [11, 5], [17, 5], [17, 8], [11, 8]
+    ]
+  ],
+  coop: [
+    // 北路 -> (11, 8)
+    [[11, 2], [11, 4], [7, 4], [7, 8], [11, 8]],
+    // 東路 -> (11, 8)
+    [[23, 8], [18, 8], [18, 5], [14, 5], [14, 8], [11, 8]],
+    // 西路 -> (11, 8)
+    [[0, 8], [4, 8], [4, 12], [7, 12], [7, 8], [11, 8]],
+    // 南路 -> (11, 8)
+    [[11, 15], [11, 13], [15, 13], [15, 8], [11, 8]]
+  ]
+};
+
+// 將 waypoints 展開成逐格座標序列，讓敵人真正一格一格走
+function expandGridPath(waypoints) {
+  const cells = [];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    let [c1, r1] = waypoints[i];
+    let [c2, r2] = waypoints[i + 1];
+    if (i === 0) cells.push({ col: c1, row: r1, ...gridToPixel(c1, r1) });
+
+    while (c1 !== c2 || r1 !== r2) {
+      if (c1 !== c2) c1 += c2 > c1 ? 1 : -1;
+      else if (r1 !== r2) r1 += r2 > r1 ? 1 : -1;
+      cells.push({ col: c1, row: r1, ...gridToPixel(c1, r1) });
+    }
+  }
+  return cells;
+}
+
+const EXPANDED_PATHS = {
+  solo: GRID_WAYPOINTS.solo.map(expandGridPath),
+  coop: GRID_WAYPOINTS.coop.map(expandGridPath)
+};
+
+function getBlockedCellSet(mode) {
+  const blocked = new Set();
+  // 天空山峰區 (row 0, 1) 不可放塔
+  for (let r = 0; r <= 1; r++) {
+    for (let c = 0; c < COLS; c++) {
+      blocked.add(`${c},${r}`);
+    }
+  }
+  // 核心 3x3 區域不可放塔
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      blocked.add(`${CORE_GRID.col + dc},${CORE_GRID.row + dr}`);
+    }
+  }
+  // 所有路線格子不可放塔
+  EXPANDED_PATHS[mode].forEach(path => {
+    path.forEach(cell => blocked.add(`${cell.col},${cell.row}`));
+  });
+  return blocked;
+}
+
 let state = {
   mode: 'coop',
   gold: 250,
@@ -708,6 +795,8 @@ let state = {
   wave: 1,
   waveActive: false,
   gameSpeed: 1,
+  showGrid: true,
+  hoverCell: null,
   selectedShopId: 'charmander',
   selectedTower: null,
   towers: [],
@@ -727,53 +816,6 @@ let state = {
   bonusGold: 0,
   shinyRate: 0.10,
   tick: 0
-};
-
-// 平滑曲線路徑插值工具（讓道路像封面圖一樣蜿蜒流暢）
-function subdivideCurve(points, subdivisions = 8) {
-  const result = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
-
-    for (let step = 0; step < subdivisions; step++) {
-      const t = step / subdivisions;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-      const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-      result.push({ x, y });
-    }
-  }
-  result.push(points[points.length - 1]);
-  return result;
-}
-
-const RAW_PATHS = {
-  solo: [
-    [
-      { x: 40, y: 170 }, { x: 240, y: 150 }, { x: 350, y: 260 },
-      { x: 210, y: 450 }, { x: 430, y: 530 }, { x: 650, y: 440 },
-      { x: 640, y: 230 }, { x: 480, y: 335 }
-    ]
-  ],
-  coop: [
-    // 北西迴旋路 -> 中央大師球 (480, 335)
-    [{ x: 140, y: 150 }, { x: 310, y: 140 }, { x: 370, y: 225 }, { x: 210, y: 270 }, { x: 330, y: 335 }, { x: 480, y: 335 }],
-    // 東北紅岩路 -> 中央大師球
-    [{ x: 840, y: 170 }, { x: 670, y: 165 }, { x: 600, y: 250 }, { x: 760, y: 290 }, { x: 630, y: 335 }, { x: 480, y: 335 }],
-    // 西南遺跡路 -> 中央大師球
-    [{ x: 110, y: 490 }, { x: 280, y: 520 }, { x: 365, y: 445 }, { x: 230, y: 390 }, { x: 360, y: 345 }, { x: 480, y: 335 }],
-    // 東南森林路 -> 中央大師球
-    [{ x: 850, y: 500 }, { x: 680, y: 525 }, { x: 595, y: 445 }, { x: 740, y: 395 }, { x: 600, y: 345 }, { x: 480, y: 335 }]
-  ]
-};
-
-const PATHS = {
-  solo: RAW_PATHS.solo.map(p => subdivideCurve(p, 10)),
-  coop: RAW_PATHS.coop.map(p => subdivideCurve(p, 10))
 };
 
 function selectMode(mode) {
@@ -817,6 +859,11 @@ function resetGame() {
   updateUI();
 }
 
+function toggleGrid() {
+  state.showGrid = !state.showGrid;
+  document.getElementById('btn-grid').innerText = `🔲 格線: ${state.showGrid ? '開' : '關'}`;
+}
+
 function renderShop() {
   const container = document.getElementById('shop-container');
   container.innerHTML = '';
@@ -843,14 +890,38 @@ function renderShop() {
   });
 }
 
+function canPlaceAtCell(col, row) {
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
+  const blocked = getBlockedCellSet(state.mode);
+  if (blocked.has(`${col},${row}`)) return false;
+  if (state.towers.some(t => t.col === col && t.row === row)) return false;
+  return true;
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+  state.hoverCell = pixelToGrid(x, y);
+});
+
+canvas.addEventListener('mouseleave', () => {
+  state.hoverCell = null;
+});
+
 canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   const x = (e.clientX - rect.left) * scaleX;
   const y = (e.clientY - rect.top) * scaleY;
+  const { col, row } = pixelToGrid(x, y);
+  const center = gridToPixel(col, row);
 
-  const clickedTower = state.towers.find(t => Math.hypot(t.x - x, t.y - y) < 28);
+  // 點擊已有寶可夢塔
+  const clickedTower = state.towers.find(t => t.col === col && t.row === row);
   if (clickedTower) {
     state.selectedTower = clickedTower;
     state.selectedShopId = null;
@@ -862,29 +933,21 @@ canvas.addEventListener('click', (e) => {
   if (!state.selectedShopId) return;
   const spec = POKEDEX.find(p => p.id === state.selectedShopId);
   if (state.gold < spec.cost) {
-    spawnFloatingText(x, y, '金幣不足！', '#ff6b6b');
+    spawnFloatingText(center.x, center.y, '金幣不足！', '#ff6b6b');
     return;
   }
 
-  if (y < 115) {
-    spawnFloatingText(x, y, '不能放在遠山天空區！', '#ff6b6b');
-    return;
-  }
-
-  if (Math.hypot(x - 480, y - 335) < 68) {
-    spawnFloatingText(x, y, '不能擋住中央大師球祭壇！', '#ff6b6b');
-    return;
-  }
-
-  if (isNearPath(x, y, 28)) {
-    spawnFloatingText(x, y, '不能放在石板道路上！', '#ff6b6b');
+  if (!canPlaceAtCell(col, row)) {
+    spawnFloatingText(center.x, center.y, '此格無法部署！', '#ff6b6b');
     return;
   }
 
   state.gold -= spec.cost;
   const isShiny = Math.random() < state.shinyRate;
   const newTower = {
-    x, y,
+    col, row,
+    x: center.x,
+    y: center.y,
     specId: spec.id,
     type: spec.type,
     color: spec.color,
@@ -905,31 +968,14 @@ canvas.addEventListener('click', (e) => {
   };
 
   state.towers.push(newTower);
-  createBurst(x, y, isShiny ? '#ffd426' : spec.color, isShiny ? 28 : 14);
+  createBurst(center.x, center.y, isShiny ? '#ffd426' : spec.color, isShiny ? 28 : 14);
   if (isShiny) {
-    spawnFloatingText(x, y - 24, '✨ 異色閃光降臨！', '#ffd426');
+    spawnFloatingText(center.x, center.y - 24, '✨ 異色閃光降臨！', '#ffd426');
     state.shakeTimer = 10;
   }
   updateSynergies();
   updateUI();
 });
-
-function isNearPath(x, y, minDist) {
-  for (const path of PATHS[state.mode]) {
-    for (let i = 0; i < path.length - 1; i++) {
-      if (distToSegment({ x, y }, path[i], path[i + 1]) < minDist) return true;
-    }
-  }
-  return false;
-}
-
-function distToSegment(p, v, w) {
-  const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
-  if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
-  let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
-}
 
 function updateInspector() {
   const t = state.selectedTower;
@@ -942,7 +988,7 @@ function updateInspector() {
   const sellVal = Math.floor(t.totalInvested * 0.7);
 
   box.style.display = 'flex';
-  document.getElementById('ins-name').innerText = `${stageInfo.name} Lv.${t.level}`;
+  document.getElementById('ins-name').innerText = `${stageInfo.name} Lv.${t.level} (${t.col},${t.row})`;
   document.getElementById('ins-shiny').style.display = t.isShiny ? 'inline' : 'none';
   document.getElementById('ins-stats').innerText = `攻擊: ${Math.round(t.damage)} | 射程: ${t.range} | 擊殺: ${t.kills}`;
   document.getElementById('ins-xp').style.width = t.stage >= 2 ? '100%' : `${(t.xp / t.maxXp) * 100}%`;
@@ -1010,18 +1056,19 @@ function sendSupport() {
   if (state.gold < 50) return;
   state.gold -= 50;
   state.coopBuffTimer = 600;
-  spawnFloatingText(480, 335, '🤝 隊友聯防激勵！全隊攻速 +40%', '#38bdf8');
-  createBurst(480, 335, '#38bdf8', 36);
+  const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
+  spawnFloatingText(corePos.x, corePos.y, '🤝 隊友聯防激勵！全隊攻速 +40%', '#38bdf8');
+  createBurst(corePos.x, corePos.y, '#38bdf8', 36);
   updateUI();
 }
 
 const ENEMY_TYPES = [
-  { name: '小拉達', spriteKey: 'enemy_rattata', type: 'grass', color: '#9333ea', hp: 65, speed: 1.4, reward: 12 },
-  { name: '波波', spriteKey: 'enemy_pidgey', type: 'grass', color: '#a16207', hp: 55, speed: 1.8, reward: 12 },
-  { name: '卡蒂狗', spriteKey: 'enemy_growlithe', type: 'fire', color: '#ea580c', hp: 90, speed: 1.5, reward: 15 },
-  { name: '蚊香蝌蚪', spriteKey: 'enemy_poliwag', type: 'water', color: '#2563eb', hp: 95, speed: 1.35, reward: 15 },
-  { name: '鬼斯通', spriteKey: 'enemy_haunter', type: 'psychic', color: '#7e22ce', hp: 130, speed: 1.6, reward: 20 },
-  { name: '暴鯉龍 BOSS', spriteKey: 'enemy_gyarados', type: 'dragon', color: '#0284c7', hp: 850, speed: 0.9, reward: 120, isBoss: true }
+  { name: '小拉達', spriteKey: 'enemy_rattata', type: 'grass', color: '#9333ea', hp: 65, speed: 1.5, reward: 12 },
+  { name: '波波', spriteKey: 'enemy_pidgey', type: 'grass', color: '#a16207', hp: 55, speed: 1.9, reward: 12 },
+  { name: '卡蒂狗', spriteKey: 'enemy_growlithe', type: 'fire', color: '#ea580c', hp: 90, speed: 1.6, reward: 15 },
+  { name: '蚊香蝌蚪', spriteKey: 'enemy_poliwag', type: 'water', color: '#2563eb', hp: 95, speed: 1.45, reward: 15 },
+  { name: '鬼斯通', spriteKey: 'enemy_haunter', type: 'psychic', color: '#7e22ce', hp: 130, speed: 1.7, reward: 20 },
+  { name: '暴鯉龍 BOSS', spriteKey: 'enemy_gyarados', type: 'dragon', color: '#0284c7', hp: 850, speed: 1.0, reward: 120, isBoss: true }
 ];
 
 function startNextWave() {
@@ -1032,7 +1079,7 @@ function startNextWave() {
 
   const count = 8 + state.wave * 3;
   const hpScale = Math.pow(1.22, state.wave - 1);
-  const paths = PATHS[state.mode];
+  const paths = EXPANDED_PATHS[state.mode];
 
   for (let i = 0; i < count; i++) {
     const isBoss = (state.wave % 5 === 0) && (i === count - 1);
@@ -1160,7 +1207,6 @@ function update() {
           state.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: '#ffd426', life: 9 });
           applyDamageToEnemy(target, t, dmg, crit);
         } else if (t.type === 'fire') {
-          // 封面同款烈焰噴射特效
           state.flames.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, life: 10 });
           applyDamageToEnemy(target, t, dmg, crit);
         } else {
@@ -1250,152 +1296,92 @@ function applyDamageToEnemy(enemy, tower, baseDamage, critChance) {
   }
 }
 
-/**
- * ==========================================
- * 封面級四大主題場景渲染器
- * ==========================================
- */
 function drawCoverArtEnvironment() {
-  // 1. 基礎翠綠森林與草原底色
-  const baseGrad = ctx.createLinearGradient(0, 110, 0, canvas.height);
+  const baseGrad = ctx.createLinearGradient(0, 80, 0, canvas.height);
   baseGrad.addColorStop(0, '#367c46');
   baseGrad.addColorStop(0.5, '#2b6b3b');
   baseGrad.addColorStop(1, '#1d4f2b');
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // 2. 東側紅岩峽谷地貌 (封面右半部暖橘紅砂岩層次)
+  // 東側紅岩峽谷
   ctx.save();
   ctx.fillStyle = '#a8552a';
   ctx.beginPath();
-  ctx.moveTo(610, 115);
-  ctx.lineTo(960, 115);
+  ctx.moveTo(640, 80);
+  ctx.lineTo(960, 80);
   ctx.lineTo(960, 640);
-  ctx.lineTo(580, 640);
-  ctx.quadraticCurveTo(540, 360, 610, 115);
+  ctx.lineTo(600, 640);
+  ctx.quadraticCurveTo(560, 360, 640, 80);
   ctx.fill();
 
-  // 紅岩高地岩壁層次
   ctx.fillStyle = '#c96a36';
   ctx.beginPath();
-  ctx.moveTo(770, 115);
-  ctx.lineTo(960, 115);
-  ctx.lineTo(960, 340);
-  ctx.lineTo(820, 290);
+  ctx.moveTo(800, 80);
+  ctx.lineTo(960, 80);
+  ctx.lineTo(960, 280);
+  ctx.lineTo(820, 240);
   ctx.closePath();
   ctx.fill();
-
-  ctx.fillStyle = '#873d19';
-  ctx.fillRect(830, 160, 110, 45);
-  ctx.fillRect(860, 220, 85, 35);
   ctx.restore();
 
-  // 3. 頂部黃昏遠山與湖泊天際線 (封面最上方雪山與藍湖)
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, 130);
+  // 北方黃昏天際與雪山
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 95);
   skyGrad.addColorStop(0, '#283c75');
   skyGrad.addColorStop(0.65, '#6476b5');
   skyGrad.addColorStop(1, '#e89d84');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, canvas.width, 130);
+  ctx.fillRect(0, 0, canvas.width, 95);
 
-  // 遠方雪山峰群
   const peaks = [
-    { x: 180, w: 260, h: 118, snow: true },
-    { x: 40, w: 200, h: 85, snow: false },
-    { x: 780, w: 240, h: 95, snow: false },
-    { x: 560, w: 220, h: 75, snow: false }
+    { x: 180, w: 240, h: 86, snow: true },
+    { x: 780, w: 230, h: 78, snow: false }
   ];
   peaks.forEach(pk => {
     ctx.fillStyle = '#3c4a75';
     ctx.beginPath();
-    ctx.moveTo(pk.x - pk.w / 2, 130);
-    ctx.lineTo(pk.x, 130 - pk.h);
-    ctx.lineTo(pk.x + pk.w / 2, 130);
+    ctx.moveTo(pk.x - pk.w / 2, 95);
+    ctx.lineTo(pk.x, 95 - pk.h);
+    ctx.lineTo(pk.x + pk.w / 2, 95);
     ctx.closePath();
     ctx.fill();
 
     if (pk.snow) {
       ctx.fillStyle = '#f1f5f9';
       ctx.beginPath();
-      ctx.moveTo(pk.x - pk.w * 0.16, 130 - pk.h * 0.65);
-      ctx.lineTo(pk.x, 130 - pk.h);
-      ctx.lineTo(pk.x + pk.w * 0.16, 130 - pk.h * 0.65);
-      ctx.lineTo(pk.x + pk.w * 0.05, 130 - pk.h * 0.58);
-      ctx.lineTo(pk.x - pk.w * 0.05, 130 - pk.h * 0.62);
+      ctx.moveTo(pk.x - pk.w * 0.16, 95 - pk.h * 0.65);
+      ctx.lineTo(pk.x, 95 - pk.h);
+      ctx.lineTo(pk.x + pk.w * 0.16, 95 - pk.h * 0.65);
       ctx.closePath();
       ctx.fill();
     }
   });
 
-  // 中央北方藍湖與水面波光
+  // 北方藍湖
   ctx.fillStyle = '#2589bd';
   ctx.beginPath();
-  ctx.ellipse(480, 145, 165, 38, 0, 0, Math.PI * 2);
+  ctx.ellipse(480, 95, 145, 22, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#7dd3fc';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // 水面動態波光
-  ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
-  const waveOffset = Math.sin(state.tick * 0.06) * 8;
-  ctx.fillRect(420 + waveOffset, 138, 55, 3);
-  ctx.fillRect(495 - waveOffset, 150, 48, 3);
-
-  // 4. 西側古代神殿遺跡石柱 (封面左側希臘柱式遺跡)
-  drawRuinsTemple(58, 320);
-
-  // 5. 松樹林與岩石細節裝飾
-  const pineTrees = [
-    [290, 128], [330, 124], [630, 126], [670, 130],
-    [130, 575], [220, 585], [340, 580], [450, 590], [560, 580]
-  ];
-  pineTrees.forEach(([tx, ty]) => {
-    ctx.fillStyle = '#143d22';
-    ctx.beginPath();
-    ctx.moveTo(tx - 14, ty + 6);
-    ctx.lineTo(tx, ty - 22);
-    ctx.lineTo(tx + 14, ty + 6);
-    ctx.fill();
-    ctx.fillStyle = '#236339';
-    ctx.beginPath();
-    ctx.moveTo(tx - 11, ty - 4);
-    ctx.lineTo(tx, ty - 26);
-    ctx.lineTo(tx + 11, ty - 4);
-    ctx.fill();
-  });
-
-  // 象限分區小路牌 (呼應封面 NORTH / EAST / WEST)
-  drawZoneSign(480, 108, 'NORTH');
-  drawZoneSign(875, 255, 'EAST');
-  drawZoneSign(75, 255, 'WEST');
+  // 西側神殿遺跡
+  drawRuinsTemple(56, 260);
+  drawZoneSign(480, 56, 'NORTH');
+  drawZoneSign(880, 145, 'EAST');
+  drawZoneSign(76, 145, 'WEST');
 }
 
 function drawRuinsTemple(x, y) {
   ctx.save();
-  // 遺跡石基座
   ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(x - 36, y + 26, 76, 12);
+  ctx.fillRect(x - 32, y + 22, 68, 10);
   ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(x - 32, y - 34, 68, 10);
-  // 屋頂三角楣
-  ctx.beginPath();
-  ctx.moveTo(x - 38, y - 34);
-  ctx.lineTo(x + 2, y - 54);
-  ctx.lineTo(x + 42, y - 34);
-  ctx.closePath();
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fill();
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // 三根石柱
-  [-22, 2, 24].forEach(offsetX => {
+  ctx.fillRect(x - 28, y - 28, 60, 8);
+  [-18, 2, 22].forEach(offsetX => {
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(x + offsetX - 5, y - 24, 10, 50);
-    ctx.strokeStyle = '#64748b';
-    ctx.strokeRect(x + offsetX - 5, y - 24, 10, 50);
+    ctx.fillRect(x + offsetX - 4, y - 20, 8, 42);
   });
   ctx.restore();
 }
@@ -1403,10 +1389,10 @@ function drawRuinsTemple(x, y) {
 function drawZoneSign(x, y, label) {
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-  ctx.fillRect(x - 28, y - 10, 56, 18);
+  ctx.fillRect(x - 28, y - 9, 56, 18);
   ctx.strokeStyle = '#94a3b8';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(x - 28, y - 10, 56, 18);
+  ctx.strokeRect(x - 28, y - 9, 56, 18);
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 10px Arial';
   ctx.textAlign = 'center';
@@ -1415,80 +1401,128 @@ function drawZoneSign(x, y, label) {
   ctx.restore();
 }
 
-/**
- * ==========================================
- * 中央大師球科技祭壇 (還原封面正中央主建築)
- * ==========================================
- */
+function drawGridOverlay() {
+  if (!state.showGrid) return;
+  const blocked = getBlockedCellSet(state.mode);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+  ctx.lineWidth = 1;
+
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(c * GRID_SIZE, 0);
+    ctx.lineTo(c * GRID_SIZE, canvas.height);
+    ctx.stroke();
+  }
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(0, r * GRID_SIZE);
+    ctx.lineTo(canvas.width, r * GRID_SIZE);
+    ctx.stroke();
+  }
+
+  // 滑鼠懸停格子高亮預覽
+  if (state.hoverCell) {
+    const { col, row } = state.hoverCell;
+    if (col >= 0 && col < COLS && row >= 0 && row < ROWS) {
+      const valid = canPlaceAtCell(col, row);
+      const occupied = state.towers.some(t => t.col === col && t.row === row);
+
+      if (state.selectedShopId && !occupied) {
+        ctx.fillStyle = valid ? 'rgba(46, 229, 157, 0.24)' : 'rgba(255, 77, 77, 0.28)';
+        ctx.fillRect(col * GRID_SIZE + 1, row * GRID_SIZE + 1, GRID_SIZE - 2, GRID_SIZE - 2);
+        ctx.strokeStyle = valid ? '#2ee59d' : '#ff4d4d';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(col * GRID_SIZE + 1, row * GRID_SIZE + 1, GRID_SIZE - 2, GRID_SIZE - 2);
+
+        // 預覽射程
+        if (valid) {
+          const spec = POKEDEX.find(p => p.id === state.selectedShopId);
+          const center = gridToPixel(col, row);
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, spec.range, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 212, 38, 0.75)';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (occupied || !blocked.has(`${col},${row}`)) {
+        ctx.strokeStyle = 'rgba(255, 212, 38, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(col * GRID_SIZE + 1, row * GRID_SIZE + 1, GRID_SIZE - 2, GRID_SIZE - 2);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 function drawMasterBallCore(x, y) {
   ctx.save();
   const pulse = Math.sin(state.tick * 0.08) * 3;
 
-  // 外圈金屬科技底座
   ctx.beginPath();
-  ctx.ellipse(x, y + 10, 74, 52, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 8, 56, 40, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#1e293b';
   ctx.fill();
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3.5;
   ctx.strokeStyle = '#64748b';
   ctx.stroke();
 
-  // 內圈發光能量環
   ctx.beginPath();
-  ctx.ellipse(x, y + 6, 56, 38, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 5, 42, 28, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#0ea5e9';
   ctx.fill();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.5;
   ctx.strokeStyle = '#bae6fd';
   ctx.stroke();
 
-  // 科技能量光盾半透明屏障
   ctx.beginPath();
-  ctx.arc(x, y - 8, 46 + pulse, Math.PI, 0);
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+  ctx.arc(x, y - 6, 36 + pulse, Math.PI, 0);
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(186, 230, 253, 0.7)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 懸浮大師球本體
-  const ballY = y - 10 + Math.sin(state.tick * 0.1) * 3;
+  const ballY = y - 8 + Math.sin(state.tick * 0.1) * 3;
   ctx.beginPath();
-  ctx.arc(x, ballY, 24, Math.PI, 0);
+  ctx.arc(x, ballY, 22, Math.PI, 0);
   ctx.fillStyle = '#7e22ce';
   ctx.fill();
 
-  // 大師球兩側粉色凸起
   ctx.fillStyle = '#ec4899';
   ctx.beginPath();
-  ctx.arc(x - 13, ballY - 12, 5, 0, Math.PI * 2);
-  ctx.arc(x + 13, ballY - 12, 5, 0, Math.PI * 2);
+  ctx.arc(x - 12, ballY - 11, 4.5, 0, Math.PI * 2);
+  ctx.arc(x + 12, ballY - 11, 4.5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.beginPath();
-  ctx.arc(x, ballY, 24, 0, Math.PI);
+  ctx.arc(x, ballY, 22, 0, Math.PI);
   ctx.fillStyle = '#f8fafc';
   ctx.fill();
 
   ctx.strokeStyle = '#091021';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(x, ballY, 24, 0, Math.PI * 2);
+  ctx.arc(x, ballY, 22, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.fillStyle = '#091021';
-  ctx.fillRect(x - 24, ballY - 3, 48, 6);
+  ctx.fillRect(x - 22, ballY - 3, 44, 6);
 
   ctx.beginPath();
-  ctx.arc(x, ballY, 7, 0, Math.PI * 2);
+  ctx.arc(x, ballY, 6.5, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 12px Arial';
+  ctx.font = 'bold 11px Arial';
   ctx.textAlign = 'center';
-  ctx.fillText('M', x, ballY - 9);
+  ctx.fillText('M', x, ballY - 8);
   ctx.restore();
 }
 
@@ -1498,39 +1532,40 @@ function draw() {
     ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   }
 
-  // 1. 繪製封面級四大主題背景
+  // 1. 封面級主題背景
   drawCoverArtEnvironment();
 
-  // 2. 繪製平滑彎曲的深色石板大道 (還原封面弧形路徑)
-  const paths = PATHS[state.mode];
+  // 2. 網格路線繪製
+  const paths = EXPANDED_PATHS[state.mode];
   paths.forEach(path => {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // 道路立體陰影
     ctx.strokeStyle = '#090f1d';
-    ctx.lineWidth = 44;
+    ctx.lineWidth = 38;
     ctx.beginPath();
-    path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y + 5) : ctx.lineTo(pt.x, pt.y + 5));
+    path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y + 4) : ctx.lineTo(pt.x, pt.y + 4));
     ctx.stroke();
 
-    // 淺灰石板路沿
     ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 38;
+    ctx.lineWidth = 32;
     ctx.beginPath();
     path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
     ctx.stroke();
 
-    // 深色石板路面
     ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 30;
+    ctx.lineWidth = 24;
     ctx.stroke();
   });
 
-  // 3. 繪製正中央大師球科技祭壇
-  drawMasterBallCore(480, 335);
+  // 3. 網格線與高亮預覽
+  drawGridOverlay();
 
-  // 4. 選中塔射程圈
+  // 4. 中央大師球核心
+  const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
+  drawMasterBallCore(corePos.x, corePos.y);
+
+  // 5. 選中塔射程圈
   if (state.selectedTower) {
     ctx.save();
     ctx.setLineDash([8, 6]);
@@ -1544,22 +1579,22 @@ function draw() {
     ctx.restore();
   }
 
-  // 5. 寶可夢 3D 動態 Sprite
+  // 6. 寶可夢 3D 動態 Sprite (精準對齊格子中心)
   state.towers.forEach(t => {
     const spec = POKEDEX.find(p => p.id === t.specId);
     const stageInfo = spec.stages[t.stage];
     const bobY = Math.sin(state.tick * 0.08 + t.x) * 2.5;
-    const spriteSize = Math.round(54 * stageInfo.scale);
+    const spriteSize = Math.round(50 * stageInfo.scale);
 
     let lungeX = 0, lungeY = 0;
     if (t.lungeTimer > 0) {
-      const mag = Math.sin((t.lungeTimer / 8) * Math.PI) * 9;
+      const mag = Math.sin((t.lungeTimer / 8) * Math.PI) * 8;
       lungeX = Math.cos(t.lungeAngle) * mag;
       lungeY = Math.sin(t.lungeAngle) * mag;
     }
 
     if (t.isShiny) {
-      const pulse = 26 + Math.sin(state.tick * 0.15) * 4;
+      const pulse = 22 + Math.sin(state.tick * 0.15) * 3;
       ctx.beginPath();
       ctx.arc(t.x, t.y, pulse, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 212, 38, 0.25)';
@@ -1570,32 +1605,32 @@ function draw() {
     }
 
     ctx.beginPath();
-    ctx.ellipse(t.x, t.y + 18, 16 * stageInfo.scale, 6 * stageInfo.scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.ellipse(t.x, t.y + 15, 14 * stageInfo.scale, 5 * stageInfo.scale, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.fill();
 
     draw3DAnimatedSprite(ctx, `${t.specId}_${t.stage}`, t.x, t.y, spriteSize, t.color, t.isShiny, bobY, lungeX, lungeY);
 
     ctx.fillStyle = '#091021';
-    ctx.fillRect(t.x - 16, t.y + 20, 32, 13);
+    ctx.fillRect(t.x - 15, t.y + 16, 30, 12);
     ctx.strokeStyle = t.isShiny ? '#ffd426' : '#5b85d9';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(t.x - 16, t.y + 20, 32, 13);
+    ctx.strokeRect(t.x - 15, t.y + 16, 30, 12);
 
     ctx.fillStyle = t.isShiny ? '#ffd426' : '#ffffff';
-    ctx.font = 'bold 10px Arial';
+    ctx.font = 'bold 9.5px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`Lv.${t.level}`, t.x, t.y + 27);
+    ctx.fillText(`Lv.${t.level}`, t.x, t.y + 22);
   });
 
-  // 6. 野生敵人 3D 動態 Sprite
+  // 7. 敵人 3D 動態 Sprite
   state.enemies.forEach(e => {
     const hopY = -Math.abs(Math.sin(state.tick * 0.15 + e.x * 0.05)) * 4;
-    const size = e.isBoss ? 68 : 44;
+    const size = e.isBoss ? 64 : 40;
 
     ctx.beginPath();
-    ctx.ellipse(e.x, e.y + 15, size * 0.3, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(e.x, e.y + 14, size * 0.28, 5, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.fill();
 
@@ -1605,19 +1640,19 @@ function draw() {
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(e.x, e.y, 18, 0, Math.PI * 2);
+      ctx.arc(e.x, e.y, 16, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    const barW = e.isBoss ? 56 : 30;
+    const barW = e.isBoss ? 52 : 28;
     const hpPct = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = '#091021';
-    ctx.fillRect(e.x - barW / 2 - 1, e.y - 28, barW + 2, 7);
+    ctx.fillRect(e.x - barW / 2 - 1, e.y - 25, barW + 2, 6);
     ctx.fillStyle = hpPct > 0.5 ? '#2ee59d' : '#ff4d4d';
-    ctx.fillRect(e.x - barW / 2, e.y - 27, barW * hpPct, 5);
+    ctx.fillRect(e.x - barW / 2, e.y - 24, barW * hpPct, 4);
   });
 
-  // 7. 封面級技能特效：火焰噴射、雷電光束與元素彈道
+  // 8. 技能特效與浮動數字
   state.flames.forEach(f => {
     ctx.save();
     const grad = ctx.createLinearGradient(f.x1, f.y1, f.x2, f.y2);
@@ -1625,7 +1660,7 @@ function draw() {
     grad.addColorStop(0.5, 'rgba(255, 109, 0, 0.75)');
     grad.addColorStop(1, 'rgba(213, 0, 0, 0.1)');
     ctx.strokeStyle = grad;
-    ctx.lineWidth = 14 * (f.life / 10);
+    ctx.lineWidth = 13 * (f.life / 10);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(f.x1, f.y1);
@@ -1637,11 +1672,11 @@ function draw() {
   state.beams.forEach(b => {
     ctx.save();
     ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.moveTo(b.x1, b.y1);
-    const midX = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 24;
-    const midY = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 24;
+    const midX = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 22;
+    const midY = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 22;
     ctx.lineTo(midX, midY);
     ctx.lineTo(b.x2, b.y2);
     ctx.stroke();
@@ -1650,7 +1685,7 @@ function draw() {
 
   state.projectiles.forEach(p => {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
     ctx.fillStyle = p.color;
     ctx.fill();
     ctx.lineWidth = 2;
@@ -1668,7 +1703,7 @@ function draw() {
   });
 
   state.floatingTexts.forEach(ft => {
-    ctx.font = 'bold 14px Arial';
+    ctx.font = 'bold 13px Arial';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#000000';
     ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
