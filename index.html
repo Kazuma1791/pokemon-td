@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pokémon Defense CO-OP TD | 1-4人 完整進階塔防</title>
+  <title>Pokémon Defense CO-OP TD | 1-4人 房間連線塔防</title>
   <style>
     :root {
       --bg-deep: #0b132b;
@@ -66,15 +66,15 @@
       border: 3px solid var(--pixel-gold);
       box-shadow: inset 0 0 0 2px #1e3a8a, 0 10px 0 #050811, 0 0 35px rgba(255, 212, 38, 0.35);
       border-radius: 14px;
-      padding: 24px 28px;
+      padding: 22px 26px;
       text-align: center;
-      max-width: 600px;
+      max-width: 610px;
       width: 100%;
       backdrop-filter: blur(4px);
     }
 
     .game-logo {
-      font-size: clamp(26px, 6vw, 42px);
+      font-size: clamp(26px, 6vw, 40px);
       font-weight: 900;
       letter-spacing: 1.5px;
       background: linear-gradient(180deg, #fff176 0%, #ffb300 58%, #e65100 100%);
@@ -93,7 +93,7 @@
       padding: 4px 14px;
       border-radius: 6px;
       letter-spacing: 1.2px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border: 2px solid #bfdbfe;
       box-shadow: 0 3px 0 #0c1d4a;
     }
@@ -102,14 +102,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .mode-btn {
       background: #121d38;
       border: 2px solid #3a548c;
       border-radius: 8px;
-      padding: 12px;
+      padding: 10px 12px;
       color: var(--text-light);
       cursor: pointer;
       transition: all 0.15s;
@@ -124,20 +124,51 @@
     }
 
     .mode-btn h4 {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--pixel-gold);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .mode-btn p {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-dim);
-      line-height: 1.35;
+      line-height: 1.3;
+    }
+
+    .room-lobby-box {
+      background: #091021;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .room-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .room-input {
+      flex: 1;
+      min-width: 120px;
+      background: #121d38;
+      border: 2px solid #4f77c9;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #ffd426;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      user-select: text;
     }
 
     .start-btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       font-size: 18px;
       font-weight: 900;
       color: #1a1200;
@@ -530,9 +561,7 @@
       font-size: 12px;
     }
 
-    .dex-item.unlocked {
-      border-color: #2ee59d;
-    }
+    .dex-item.unlocked { border-color: #2ee59d; }
 
     .type-fire { background: #dc2626; color: #fff; }
     .type-water { background: #2563eb; color: #fff; }
@@ -548,18 +577,14 @@
         overflow-y: auto;
       }
 
-      main {
-        flex-direction: column;
-      }
+      main { flex-direction: column; }
 
       #canvas-wrapper {
         padding: 8px;
         flex: none;
       }
 
-      canvas {
-        max-height: 54vh;
-      }
+      canvas { max-height: 54vh; }
 
       aside {
         width: 100%;
@@ -569,13 +594,8 @@
         padding-bottom: 24px;
       }
 
-      .shop-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .mode-selector {
-        grid-template-columns: 1fr;
-      }
+      .shop-grid { grid-template-columns: repeat(3, 1fr); }
+      .mode-selector { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -585,10 +605,7 @@
     <img id="splash-bg-img" src="cover.png" onerror="this.style.display='none'" alt="Cover Art">
     <div class="splash-card">
       <div class="game-logo">POKÉMON DEFENSE</div>
-      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • FULL EDITION</div>
-      <p style="color:#dbeafe; font-size:13px; margin-bottom:14px; line-height:1.5;">
-        整合主動大招、攜帶道具、戰術地形格、波次突發事件、卡池鎖定/刷新、同種合成突破、永久圖鑑與無盡排行榜！
-      </p>
+      <div class="game-subtitle">1-4 PLAYERS CO-OP TD • FIREBASE ROOMS</div>
 
       <div class="mode-selector">
         <div class="mode-btn" id="mode-solo" onclick="selectMode('solo')">
@@ -597,16 +614,29 @@
         </div>
         <div class="mode-btn active" id="mode-coop" onclick="selectMode('coop')">
           <h4>⚔️ 1-4人 四象限網格聯防</h4>
-          <p>北、東、西、南四路網格匯聚中央大師球，支援隊友送金幣與攻速</p>
+          <p>輸入同一個房間號即可與 1–4 位玩家同房聯防</p>
         </div>
       </div>
 
-      <button class="start-btn" onclick="startGame()">▶ 開始完整冒險</button>
+      <div class="room-lobby-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <strong style="color:#38bdf8;">🌐 多人房間號連線 (Firebase)</strong>
+          <span id="lobby-room-status" style="color:#ffd426; font-weight:800;">尚未加入房間 (可單機或建房)</span>
+        </div>
+        <div class="room-row">
+          <input class="room-input" id="room-code-input" maxlength="6" placeholder="輸入房號 如 P8K42" />
+          <button class="ctrl-btn primary" onclick="createFirebaseRoom()">➕ 建立新房號</button>
+          <button class="ctrl-btn" style="background:#1d4ed8;" onclick="joinFirebaseRoom()">🚪 加入房間</button>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="startGame()">▶ 開始防守冒險</button>
     </div>
   </div>
 
   <header>
     <div class="stats-group">
+      <div class="stat-badge" style="color:#38bdf8;">🏠 房號: <span id="ui-room">單機</span></div>
       <div class="stat-badge" style="color:#ff6b6b;">❤️ 核心: <span id="ui-lives">20</span></div>
       <div class="stat-badge" style="color:#ffd426;">💰 金幣: <span id="ui-gold">250</span></div>
       <div class="stat-badge" style="color:#38bdf8;">🌊 波次: <span id="ui-wave">1</span> <span id="ui-endless-tag" style="color:#f472b6;"></span></div>
@@ -621,9 +651,9 @@
     </div>
 
     <div class="controls-group">
-      <button class="ctrl-btn primary" id="btn-next-wave" onclick="startNextWave()">⚔️ 第 1 波</button>
-      <button class="ctrl-btn gold" id="btn-ult-bolt" onclick="useUltThunder()" disabled>⚡ 雷擊大招</button>
-      <button class="ctrl-btn" id="btn-ult-heal" onclick="useUltHeal()" disabled>💖 補核心</button>
+      <button class="ctrl-btn primary" id="btn-next-wave" onclick="startNextWave(true)">⚔️ 第 1 波</button>
+      <button class="ctrl-btn gold" id="btn-ult-bolt" onclick="useUltThunder(true)" disabled>⚡ 雷擊大招</button>
+      <button class="ctrl-btn" id="btn-ult-heal" onclick="useUltHeal(true)" disabled>💖 補核心</button>
       <button class="ctrl-btn" onclick="openDexModal()">📖 圖鑑/紀錄</button>
       <button class="ctrl-btn" id="btn-grid" onclick="toggleGrid()">🔲 格線: 開</button>
       <button class="ctrl-btn" id="btn-speed" onclick="toggleSpeed()">⏩ 1x</button>
@@ -670,44 +700,45 @@
         </div>
 
         <div class="action-row">
-          <button class="ctrl-btn primary" id="btn-upgrade" onclick="upgradeSelectedTower()">⬆️ 強化 ($48)</button>
-          <button class="ctrl-btn" style="background:#b91c1c; border-color:#fca5a5;" id="btn-sell" onclick="sellSelectedTower()">💰 放生 (+$42)</button>
+          <button class="ctrl-btn primary" id="btn-upgrade" onclick="upgradeSelectedTower(true)">⬆️ 強化 ($48)</button>
+          <button class="ctrl-btn" style="background:#b91c1c; border-color:#fca5a5;" id="btn-sell" onclick="sellSelectedTower(true)">💰 放生 (+$42)</button>
         </div>
         <div class="action-row-full">
-          <button class="ctrl-btn gold" style="width:100%;" id="btn-fuse" onclick="fuseSelectedTower()" disabled>🧬 同種合成突破 (需場上有同種)</button>
+          <button class="ctrl-btn gold" style="width:100%;" id="btn-fuse" onclick="fuseSelectedTower(true)" disabled>🧬 同種合成突破 (需場上有同種)</button>
         </div>
       </div>
 
-      <div class="panel-title">1-4P 聯防小隊狀態</div>
-      <div class="coop-box">
+      <div class="panel-title">
+        <span>1-4P 聯防房間席位</span>
+        <span id="room-count-badge" style="font-size:11px; color:#2ee59d;">0/4 在線</span>
+      </div>
+      <div class="coop-box" id="coop-slots-box">
         <div class="player-row">
           <span>🔴 P1 (NORTH 雪山湖畔)</span>
-          <span style="color:#2ee59d; font-weight:700;">作戰中</span>
+          <span style="color:#94a3b8;">待加入</span>
         </div>
         <div class="player-row">
           <span>🔵 P2 (EAST 紅岩峽谷)</span>
-          <button class="gift-btn" onclick="sendSupport()">🎁 支援 $50 (+攻速)</button>
+          <button class="gift-btn" onclick="sendSupport(true)">🎁 支援 $50 (+攻速)</button>
         </div>
         <div class="player-row">
           <span>🟢 P3 (WEST 古代遺跡)</span>
-          <span style="color:#8ba3cf;">待連線 (Firebase)</span>
+          <span style="color:#94a3b8;">待加入</span>
         </div>
         <div class="player-row">
           <span>🟡 P4 (SOUTH 翠綠森林)</span>
-          <span style="color:#8ba3cf;">待連線 (Firebase)</span>
+          <span style="color:#94a3b8;">待加入</span>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- Roguelike 3選1彈窗 -->
   <div class="modal-overlay" id="card-modal">
     <h2 style="color:#ffd426; font-size:24px; text-shadow:0 3px 0 #000;">🎴 訓練家戰術補給 (3 選 1)</h2>
     <p style="color:#dbeafe; margin-top:6px; font-size:13px;">選擇一張永久強化卡牌，構築你的專屬流派！</p>
     <div class="cards-container" id="cards-list"></div>
   </div>
 
-  <!-- 圖鑑與紀錄彈窗 -->
   <div class="modal-overlay" id="dex-modal">
     <div class="dex-card-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -719,50 +750,228 @@
     </div>
   </div>
 
+<!-- Firebase SDK (Compat CDN，支援直接於 GitHub Pages 單檔運作) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+
 <script>
+/**
+ * ==========================================
+ * Firebase Realtime Database 1-4人房間連線
+ * ==========================================
+ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCS3B8HYXApw5WJBiLM_kPy376QSKIxerA",
+  authDomain: "pokemon-td-4bb30.firebaseapp.com",
+  databaseURL: "https://pokemon-td-4bb30-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "pokemon-td-4bb30",
+  storageBucket: "pokemon-td-4bb30.firebasestorage.app",
+  messagingSenderId: "77726342555",
+  appId: "1:77726342555:web:31c15dd7667245f561d53e",
+  measurementId: "G-EZKV2BJL7M"
+};
+
+let db = null;
+try {
+  const app = firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  if (typeof firebase.analytics === 'function') {
+    firebase.analytics();
+  }
+} catch (err) {
+  console.warn('Firebase 初始化提示:', err);
+}
+
+const myClientId = 'p_' + Math.random().toString(36).slice(2, 8);
+let currentRoomId = null;
+let mySlot = 1;
+let roomRef = null;
+let lastProcessedActionTs = 0;
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = 'P';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function createFirebaseRoom() {
+  if (!db) {
+    alert('Firebase 尚未連線成功，請確認 Realtime Database 已啟用。');
+    return;
+  }
+  const code = (document.getElementById('room-code-input').value || generateRoomCode()).trim().toUpperCase();
+  document.getElementById('room-code-input').value = code;
+
+  const targetRef = db.ref(`rooms/${code}`);
+  targetRef.set({
+    createdAt: Date.now(),
+    mode: state.mode,
+    hostId: myClientId,
+    wave: 1,
+    lives: 20,
+    players: {
+      [myClientId]: { slot: 1, name: 'P1 (房主)', joinedAt: Date.now() }
+    },
+    towers: {},
+    actions: {}
+  }).then(() => {
+    attachRoomListeners(code, 1);
+  }).catch(e => {
+    alert('建立房間失敗：' + e.message);
+  });
+}
+
+function joinFirebaseRoom() {
+  if (!db) {
+    alert('Firebase 尚未連線成功，請確認 Realtime Database 已啟用。');
+    return;
+  }
+  const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+  if (!code) {
+    alert('請先輸入房間號！');
+    return;
+  }
+
+  const targetRef = db.ref(`rooms/${code}`);
+  targetRef.once('value').then(snap => {
+    const data = snap.val();
+    if (!data) {
+      alert(`找不到房間號 ${code}，請先按「建立新房號」或確認房號是否正確。`);
+      return;
+    }
+    const players = data.players || {};
+    const existingIds = Object.keys(players);
+    if (!players[myClientId] && existingIds.length >= 4) {
+      alert('此房間人數已滿（最多 4 人）！');
+      return;
+    }
+    const usedSlots = new Set(Object.values(players).map(p => p.slot));
+    let assignedSlot = players[myClientId]?.slot || 1;
+    if (!players[myClientId]) {
+      for (let s = 1; s <= 4; s++) {
+        if (!usedSlots.has(s)) { assignedSlot = s; break; }
+      }
+    }
+
+    targetRef.child(`players/${myClientId}`).set({
+      slot: assignedSlot,
+      name: `P${assignedSlot}`,
+      joinedAt: Date.now()
+    });
+    attachRoomListeners(code, assignedSlot);
+  });
+}
+
+function attachRoomListeners(code, slot) {
+  if (roomRef) {
+    roomRef.child(`players/${myClientId}`).remove();
+    roomRef.off();
+  }
+  currentRoomId = code;
+  mySlot = slot;
+  roomRef = db.ref(`rooms/${code}`);
+  roomRef.child(`players/${myClientId}`).onDisconnect().remove();
+
+  document.getElementById('lobby-room-status').innerText = `已連線房號 ${code} (你是 P${slot})`;
+  document.getElementById('ui-room').innerText = `${code}(P${slot})`;
+
+  // 監聽在線玩家席位
+  roomRef.child('players').on('value', snap => {
+    const playersObj = snap.val() || {};
+    const list = Object.values(playersObj).sort((a, b) => a.slot - b.slot);
+    document.getElementById('room-count-badge').innerText = `${list.length}/4 在線`;
+
+    const slotMeta = [
+      { s: 1, tag: '🔴 P1 (NORTH 雪山)' },
+      { s: 2, tag: '🔵 P2 (EAST 紅岩)' },
+      { s: 3, tag: '🟢 P3 (WEST 遺跡)' },
+      { s: 4, tag: '🟡 P4 (SOUTH 森林)' }
+    ];
+
+    const box = document.getElementById('coop-slots-box');
+    box.innerHTML = slotMeta.map(m => {
+      const found = list.find(p => p.slot === m.s);
+      const isMe = found && m.s === mySlot;
+      const rightHtml = found
+        ? `<span style="color:#2ee59d; font-weight:700;">${isMe ? '你 (在線)' : '在線'}</span>`
+        : `<span style="color:#94a3b8;">空位</span>`;
+      return `<div class="player-row"><span>${m.tag}</span>${rightHtml}</div>`;
+    }).join('') + `<div class="player-row"><span>🤝 全隊聯防激勵</span><button class="gift-btn" onclick="sendSupport(true)">支援 $50 (+攻速)</button></div>`;
+  });
+
+  // 監聽其他玩家同步的關鍵操作
+  roomRef.child('actions').on('child_added', snap => {
+    const act = snap.val();
+    if (!act || act.senderId === myClientId || act.ts <= lastProcessedActionTs) return;
+    lastProcessedActionTs = act.ts;
+
+    if (act.type === 'place_tower') {
+      placeTowerInternal(act.col, act.row, act.specId, Boolean(act.isShiny), false);
+    } else if (act.type === 'start_wave') {
+      startNextWave(false);
+    } else if (act.type === 'support_buff') {
+      state.coopBuffTimer = 600;
+      const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
+      spawnFloatingText(corePos.x, corePos.y, `🤝 P${act.fromSlot} 聯防激勵！全隊攻速 +40%`, '#38bdf8');
+      createBurst(corePos.x, corePos.y, '#38bdf8', 36);
+    } else if (act.type === 'ult_bolt') {
+      useUltThunder(false);
+    } else if (act.type === 'ult_heal') {
+      useUltHeal(false);
+    }
+  });
+}
+
+function pushRoomAction(payload) {
+  if (!roomRef) return;
+  const ts = Date.now();
+  lastProcessedActionTs = ts;
+  roomRef.child('actions').push({
+    ...payload,
+    senderId: myClientId,
+    fromSlot: mySlot,
+    ts
+  });
+}
+
+/**
+ * ==========================================
+ * 網格與遊戲核心邏輯
+ * ==========================================
+ */
 const GRID_SIZE = 40;
 const COLS = 24;
 const ROWS = 16;
 
 function gridToPixel(col, row) {
-  return {
-    x: col * GRID_SIZE + GRID_SIZE / 2,
-    y: row * GRID_SIZE + GRID_SIZE / 2
-  };
+  return { x: col * GRID_SIZE + GRID_SIZE / 2, y: row * GRID_SIZE + GRID_SIZE / 2 };
 }
 
 function pixelToGrid(x, y) {
-  return {
-    col: Math.floor(x / GRID_SIZE),
-    row: Math.floor(y / GRID_SIZE)
-  };
+  return { col: Math.floor(x / GRID_SIZE), row: Math.floor(y / GRID_SIZE) };
 }
 
 const SPRITE_3D_URLS = {
   charmander_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/4.gif',
   charmander_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/5.gif',
   charmander_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif',
-
   squirtle_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/7.gif',
   squirtle_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/8.gif',
   squirtle_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/9.gif',
-
   bulbasaur_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/1.gif',
   bulbasaur_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/2.gif',
   bulbasaur_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/3.gif',
-
   pikachu_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/172.gif',
   pikachu_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif',
   pikachu_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/26.gif',
-
   abra_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/63.gif',
   abra_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/64.gif',
   abra_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/65.gif',
-
   dratini_0: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/147.gif',
   dratini_1: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/148.gif',
   dratini_2: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif',
-
   charmander_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/4.gif',
   charmander_1_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/5.gif',
   charmander_2_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/6.gif',
@@ -771,7 +980,6 @@ const SPRITE_3D_URLS = {
   pikachu_1_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/25.gif',
   abra_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/63.gif',
   dratini_0_shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/147.gif',
-
   enemy_rattata: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/19.gif',
   enemy_pidgey: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/16.gif',
   enemy_growlithe: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/58.gif',
@@ -786,7 +994,6 @@ function get3DSpriteImage(key, shiny = false) {
   const lookupKey = shiny && SPRITE_3D_URLS[`${key}_shiny`] ? `${key}_shiny` : key;
   const url = SPRITE_3D_URLS[lookupKey] || SPRITE_3D_URLS[key];
   if (!url) return null;
-
   if (!IMG_CACHE[url]) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -801,7 +1008,6 @@ function draw3DAnimatedSprite(ctx, key, x, y, size, color, shiny = false, bobY =
   const img = get3DSpriteImage(key, shiny);
   const drawX = x + lungeX;
   const drawY = y + bobY + lungeY;
-
   if (img) {
     ctx.save();
     ctx.drawImage(img, Math.round(drawX - size / 2), Math.round(drawY - size / 2), size, size);
@@ -832,35 +1038,15 @@ const TYPE_CHART = {
   dragon:   { dragon: 2.0, fire: 1.2, water: 1.2, grass: 1.2 }
 };
 
-const TYPE_LABELS = {
-  fire: '火', water: '水', grass: '草', electric: '電', psychic: '超能', dragon: '龍'
-};
+const TYPE_LABELS = { fire: '火', water: '水', grass: '草', electric: '電', psychic: '超能', dragon: '龍' };
 
 const POKEDEX = [
-  {
-    id: 'charmander', type: 'fire', cost: 60, range: 145, damage: 24, cooldown: 48, color: '#ff6a1a',
-    stages: [{ name: '小火龍', scale: 1.0 }, { name: '火恐龍', scale: 1.15 }, { name: '噴火龍', scale: 1.35 }]
-  },
-  {
-    id: 'squirtle', type: 'water', cost: 60, range: 150, damage: 20, cooldown: 42, color: '#38bdf8', slow: 0.35,
-    stages: [{ name: '傑尼龜', scale: 1.0 }, { name: '卡咪龜', scale: 1.15 }, { name: '水箭龜', scale: 1.35 }]
-  },
-  {
-    id: 'bulbasaur', type: 'grass', cost: 60, range: 155, damage: 22, cooldown: 45, color: '#2ee59d',
-    stages: [{ name: '妙蛙種子', scale: 1.0 }, { name: '妙蛙草', scale: 1.15 }, { name: '妙蛙花', scale: 1.35 }]
-  },
-  {
-    id: 'pikachu', type: 'electric', cost: 85, range: 165, damage: 26, cooldown: 32, color: '#ffd426',
-    stages: [{ name: '皮丘', scale: 0.96 }, { name: '皮卡丘', scale: 1.15 }, { name: '雷丘', scale: 1.3 }]
-  },
-  {
-    id: 'abra', type: 'psychic', cost: 110, range: 195, damage: 45, cooldown: 65, color: '#f472b6',
-    stages: [{ name: '凱西', scale: 1.0 }, { name: '勇基拉', scale: 1.15 }, { name: '胡地', scale: 1.34 }]
-  },
-  {
-    id: 'dratini', type: 'dragon', cost: 140, range: 175, damage: 52, cooldown: 55, color: '#a855f7',
-    stages: [{ name: '迷你龍', scale: 1.0 }, { name: '哈克龍', scale: 1.18 }, { name: '快龍', scale: 1.38 }]
-  }
+  { id: 'charmander', type: 'fire', cost: 60, range: 145, damage: 24, cooldown: 48, color: '#ff6a1a', stages: [{ name: '小火龍', scale: 1.0 }, { name: '火恐龍', scale: 1.15 }, { name: '噴火龍', scale: 1.35 }] },
+  { id: 'squirtle', type: 'water', cost: 60, range: 150, damage: 20, cooldown: 42, color: '#38bdf8', slow: 0.35, stages: [{ name: '傑尼龜', scale: 1.0 }, { name: '卡咪龜', scale: 1.15 }, { name: '水箭龜', scale: 1.35 }] },
+  { id: 'bulbasaur', type: 'grass', cost: 60, range: 155, damage: 22, cooldown: 45, color: '#2ee59d', stages: [{ name: '妙蛙種子', scale: 1.0 }, { name: '妙蛙草', scale: 1.15 }, { name: '妙蛙花', scale: 1.35 }] },
+  { id: 'pikachu', type: 'electric', cost: 85, range: 165, damage: 26, cooldown: 32, color: '#ffd426', stages: [{ name: '皮丘', scale: 0.96 }, { name: '皮卡丘', scale: 1.15 }, { name: '雷丘', scale: 1.3 }] },
+  { id: 'abra', type: 'psychic', cost: 110, range: 195, damage: 45, cooldown: 65, color: '#f472b6', stages: [{ name: '凱西', scale: 1.0 }, { name: '勇基拉', scale: 1.15 }, { name: '胡地', scale: 1.34 }] },
+  { id: 'dratini', type: 'dragon', cost: 140, range: 175, damage: 52, cooldown: 55, color: '#a855f7', stages: [{ name: '迷你龍', scale: 1.0 }, { name: '哈克龍', scale: 1.18 }, { name: '快龍', scale: 1.38 }] }
 ];
 
 const TACTICAL_TILES = {
@@ -899,15 +1085,12 @@ function loadSaveData() {
 let saveData = loadSaveData();
 
 function persistSaveData() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
   document.getElementById('best-record-text').innerText = `🏆 最高紀錄：第 ${saveData.bestWave} 波`;
 }
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-
 const CORE_GRID = { col: 11, row: 8 };
 
 const GRID_WAYPOINTS = {
@@ -926,7 +1109,6 @@ function expandGridPath(waypoints) {
     let [c1, r1] = waypoints[i];
     let [c2, r2] = waypoints[i + 1];
     if (i === 0) cells.push({ col: c1, row: r1, ...gridToPixel(c1, r1) });
-
     while (c1 !== c2 || r1 !== r2) {
       if (c1 !== c2) c1 += c2 > c1 ? 1 : -1;
       else if (r1 !== r2) r1 += r2 > r1 ? 1 : -1;
@@ -1073,7 +1255,6 @@ function renderShop() {
       document.getElementById('inspector').style.display = 'none';
       renderShop();
     };
-
     const spriteUrl = SPRITE_3D_URLS[`${p.id}_0`] || '';
     div.innerHTML = `
       <div class="shop-sprite-wrap">
@@ -1097,11 +1278,9 @@ function canPlaceAtCell(col, row) {
 
 function getCanvasCoordsFromEvent(e) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
   return {
-    x: (e.clientX - rect.left) * scaleX,
-    y: (e.clientY - rect.top) * scaleY
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height)
   };
 }
 
@@ -1114,36 +1293,25 @@ canvas.addEventListener('pointerleave', () => {
   state.hoverCell = null;
 });
 
-canvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  const { x, y } = getCanvasCoordsFromEvent(e);
-  const { col, row } = pixelToGrid(x, y);
-  state.hoverCell = { col, row };
+function placeTowerInternal(col, row, specId, isShiny, isLocal) {
+  const spec = POKEDEX.find(p => p.id === specId);
+  if (!spec) return false;
   const center = gridToPixel(col, row);
 
-  const clickedTower = state.towers.find(t => t.col === col && t.row === row);
-  if (clickedTower) {
-    state.selectedTower = clickedTower;
-    state.selectedShopId = null;
-    renderShop();
-    updateInspector();
-    return;
+  if (isLocal) {
+    if (state.gold < spec.cost) {
+      spawnFloatingText(center.x, center.y, '金幣不足！', '#ff6b6b');
+      return false;
+    }
+    if (!canPlaceAtCell(col, row)) {
+      spawnFloatingText(center.x, center.y, '此格無法部署！', '#ff6b6b');
+      return false;
+    }
+    state.gold -= spec.cost;
+  } else if (state.towers.some(t => t.col === col && t.row === row)) {
+    return false;
   }
 
-  if (!state.selectedShopId) return;
-  const spec = POKEDEX.find(p => p.id === state.selectedShopId);
-  if (state.gold < spec.cost) {
-    spawnFloatingText(center.x, center.y, '金幣不足！', '#ff6b6b');
-    return;
-  }
-
-  if (!canPlaceAtCell(col, row)) {
-    spawnFloatingText(center.x, center.y, '此格無法部署！', '#ff6b6b');
-    return;
-  }
-
-  state.gold -= spec.cost;
-  const isShiny = Math.random() < state.shinyRate;
   const newTower = {
     col, row,
     x: center.x,
@@ -1169,7 +1337,6 @@ canvas.addEventListener('pointerdown', (e) => {
   };
 
   state.towers.push(newTower);
-
   if (!saveData.unlockedIds.includes(spec.id)) saveData.unlockedIds.push(spec.id);
   if (isShiny) saveData.shinyCount++;
   persistSaveData();
@@ -1181,6 +1348,31 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   updateSynergies();
   updateUI();
+  return true;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const { x, y } = getCanvasCoordsFromEvent(e);
+  const { col, row } = pixelToGrid(x, y);
+  state.hoverCell = { col, row };
+
+  const clickedTower = state.towers.find(t => t.col === col && t.row === row);
+  if (clickedTower) {
+    state.selectedTower = clickedTower;
+    state.selectedShopId = null;
+    renderShop();
+    updateInspector();
+    return;
+  }
+
+  if (!state.selectedShopId) return;
+  const spec = POKEDEX.find(p => p.id === state.selectedShopId);
+  const isShiny = Math.random() < state.shinyRate;
+  const placed = placeTowerInternal(col, row, spec.id, isShiny, true);
+  if (placed) {
+    pushRoomAction({ type: 'place_tower', col, row, specId: spec.id, isShiny });
+  }
 });
 
 function getTileBonus(tower) {
@@ -1337,9 +1529,12 @@ function updateSynergies() {
   document.getElementById('syn-dragon').classList.toggle('active', dragonCount >= 2);
 }
 
-function sendSupport() {
-  if (state.gold < 50) return;
-  state.gold -= 50;
+function sendSupport(isLocal = true) {
+  if (isLocal) {
+    if (state.gold < 50) return;
+    state.gold -= 50;
+    pushRoomAction({ type: 'support_buff' });
+  }
   state.coopBuffTimer = 600;
   const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
   spawnFloatingText(corePos.x, corePos.y, '🤝 隊友聯防激勵！全隊攻速 +40%', '#38bdf8');
@@ -1347,12 +1542,15 @@ function sendSupport() {
   updateUI();
 }
 
-function useUltThunder() {
-  if (state.energy < 100) return;
-  state.energy = 0;
+function useUltThunder(isLocal = true) {
+  if (isLocal) {
+    if (state.energy < 100) return;
+    state.energy = 0;
+    pushRoomAction({ type: 'ult_bolt' });
+  }
   state.shakeTimer = 14;
+  const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
   state.enemies.forEach(e => {
-    const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
     state.beams.push({ x1: corePos.x, y1: corePos.y - 12, x2: e.x, y2: e.y, color: '#ffd426', life: 12 });
     e.hp -= 120 + state.wave * 20;
     spawnFloatingText(e.x, e.y - 18, `⚡${120 + state.wave * 20}`, '#ffd426');
@@ -1368,9 +1566,12 @@ function useUltThunder() {
   updateUI();
 }
 
-function useUltHeal() {
-  if (state.energy < 100) return;
-  state.energy = 0;
+function useUltHeal(isLocal = true) {
+  if (isLocal) {
+    if (state.energy < 100) return;
+    state.energy = 0;
+    pushRoomAction({ type: 'ult_heal' });
+  }
   state.lives = Math.min(30, state.lives + 6);
   const corePos = gridToPixel(CORE_GRID.col, CORE_GRID.row);
   spawnFloatingText(corePos.x, corePos.y - 24, '💖 核心修復 +6！', '#2ee59d');
@@ -1387,9 +1588,10 @@ const ENEMY_TYPES = [
   { name: '暴鯉龍 BOSS', spriteKey: 'enemy_gyarados', type: 'dragon', color: '#0284c7', hp: 850, speed: 1.0, reward: 120, isBoss: true }
 ];
 
-function startNextWave() {
+function startNextWave(isLocal = true) {
   if (state.waveActive) return;
   state.waveActive = true;
+  if (isLocal) pushRoomAction({ type: 'start_wave' });
 
   if (state.wave > 1) {
     state.activeEvent = WAVE_EVENTS[Math.floor(Math.random() * WAVE_EVENTS.length)];
@@ -1405,8 +1607,7 @@ function startNextWave() {
   document.getElementById('btn-next-wave').innerText = `🌊 第 ${state.wave} 波`;
 
   const ev = state.activeEvent;
-  const baseCount = 8 + state.wave * 3;
-  const count = Math.round(baseCount * ev.countMult);
+  const count = Math.round((8 + state.wave * 3) * ev.countMult);
   const endlessBoost = state.wave > 5 ? Math.pow(1.12, state.wave - 5) : 1.0;
   const hpScale = Math.pow(1.2, state.wave - 1) * ev.hpMult * endlessBoost;
   const paths = EXPANDED_PATHS[state.mode];
@@ -1441,7 +1642,6 @@ function openCardModal() {
   const modal = document.getElementById('card-modal');
   const list = document.getElementById('cards-list');
   list.innerHTML = '';
-
   const shuffled = [...ROGUELIKE_CARDS].sort(() => 0.5 - Math.random()).slice(0, 3);
   shuffled.forEach(card => {
     const div = document.createElement('div');
@@ -1478,7 +1678,6 @@ function openDexModal() {
     `;
     grid.appendChild(box);
   });
-
   document.getElementById('dex-summary').innerText =
     `已解鎖：${saveData.unlockedIds.length} / ${POKEDEX.length} 種 | 異色閃光累計：${saveData.shinyCount} 隻 | 最高紀錄：第 ${saveData.bestWave} 波`;
   document.getElementById('dex-modal').style.display = 'flex';
@@ -1538,9 +1737,8 @@ function update() {
       const dx = target.x - e.x;
       const dy = target.y - e.y;
       const dist = Math.hypot(dx, dy);
-      if (dist <= spd) {
-        e.pathIndex++;
-      } else {
+      if (dist <= spd) e.pathIndex++;
+      else {
         e.x += (dx / dist) * spd;
         e.y += (dy / dist) * spd;
       }
@@ -1579,14 +1777,7 @@ function update() {
           state.flames.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, life: 10 });
           applyDamageToEnemy(target, t, dmg, crit);
         } else {
-          state.projectiles.push({
-            x: t.x, y: t.y,
-            target, tower: t,
-            color: t.color,
-            damage: dmg,
-            critChance: crit,
-            speed: 9
-          });
+          state.projectiles.push({ x: t.x, y: t.y, target, tower: t, color: t.color, damage: dmg, critChance: crit, speed: 9 });
         }
       }
     });
@@ -1597,11 +1788,9 @@ function update() {
         state.projectiles.splice(i, 1);
         continue;
       }
-
       const dx = p.target.x - p.x;
       const dy = p.target.y - p.y;
       const dist = Math.hypot(dx, dy);
-
       if (dist <= p.speed) {
         applyDamageToEnemy(p.target, p.tower, p.damage, p.critChance);
         state.projectiles.splice(i, 1);
@@ -1616,12 +1805,10 @@ function update() {
     state.beams[i].life--;
     if (state.beams[i].life <= 0) state.beams.splice(i, 1);
   }
-
   for (let i = state.flames.length - 1; i >= 0; i--) {
     state.flames[i].life--;
     if (state.flames[i].life <= 0) state.flames.splice(i, 1);
   }
-
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const pt = state.particles[i];
     pt.x += pt.vx;
@@ -1629,7 +1816,6 @@ function update() {
     pt.life--;
     if (pt.life <= 0) state.particles.splice(i, 1);
   }
-
   for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
     const ft = state.floatingTexts[i];
     ft.y -= 0.75;
@@ -1734,7 +1920,6 @@ function drawCoverArtEnvironment() {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // 戰術地形格標記
   Object.entries(TACTICAL_TILES).forEach(([key, tile]) => {
     const [c, r] = key.split(',').map(Number);
     ctx.save();
